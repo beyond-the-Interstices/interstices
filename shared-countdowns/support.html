@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shared Countdowns Support</title>
+<meta name="description" content="Help and answers for Shared Countdowns, the shared countdown and calendar app.">
+<link rel="icon" href="../img/shared-countdowns-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* The app's own room, as on its main page: dusk-purple ground, sand-gold accent */
+:root{color-scheme:dark;--bg:#140d24;--bg2:#2a1748;--panel:rgba(255,255,255,.06);--ink:#f5f1fb;--muted:#bdb2cf;--line:rgba(255,255,255,.12);--gold:#e8a33d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:17px/1.6 "Schibsted Grotesk",system-ui,sans-serif;background:radial-gradient(120% 60% at 50% -10%,var(--bg2),var(--bg) 70%) var(--bg);background-attachment:fixed;overflow-x:clip}
+a{color:var(--gold);text-underline-offset:4px}
+a:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:4px}
+.wrap{max-width:720px;margin:0 auto;padding:0 max(22px,env(safe-area-inset-left)) 72px max(22px,env(safe-area-inset-right))}
+header.top{display:flex;justify-content:space-between;align-items:center;padding-block:22px;font-size:15px}
+header.top a{text-decoration:none;color:var(--muted);font-weight:500}
+header.top a:hover{color:var(--ink)}
+.head{display:flex;gap:18px;align-items:center;padding-block:clamp(24px,5vw,48px) 8px}
+.head img{width:72px;height:72px;border-radius:17px;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+h1{font-size:clamp(30px,5vw,40px);line-height:1.05;letter-spacing:-.03em;margin:0 0 4px;font-weight:800}
+.tag{margin:0;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px;margin-top:26px}
+h2{font-size:19px;margin:0 0 14px;letter-spacing:-.01em}
+.btn{display:inline-block;background:var(--gold);color:#1a1205;font-weight:700;text-decoration:none;padding:13px 20px;border-radius:14px}
+.sub{color:var(--muted);margin:12px 0 0}
+.q{font-weight:700;margin:0 0 4px}
+.a{color:var(--muted);margin:0}
+.item+.item{margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
+footer{border-top:1px solid var(--line);margin-top:40px;padding-top:20px;color:var(--muted);font-size:14px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer a{color:var(--muted);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><a href="index.html">← Shared Countdowns</a><a href="privacy.html">Privacy policy</a></header>
+
+<div class="head">
+  <img src="../img/shared-countdowns-icon.png" alt="" width="72" height="72">
+  <div><h1>Support</h1><p class="tag">Count down to what matters — solo or with your people.</p></div>
+</div>
+
+<section class="card">
+  <h2>Get in touch</h2>
+  <a class="btn" href="mailto:f.binmubarak@gmail.com?subject=SharedCountdowns%20Support">Email support</a>
+  <p class="sub">Questions, bugs, or feedback? Write to <a href="mailto:f.binmubarak@gmail.com">f.binmubarak@gmail.com</a> and we'll get back to you.</p>
+</section>
+
+<section class="card">
+  <h2>Common questions</h2>
+  <div class="item">
+    <p class="q">How do I share countdowns with someone?</p>
+    <p class="a">Open the people icon on the Countdowns tab to see your group's invite code. Anyone who enters that code when they open the app joins your group and sees the same countdowns.</p>
+  </div>
+  <div class="item">
+    <p class="q">Are my events private by default?</p>
+    <p class="a">Yes. Every countdown you create is private until you choose to share it. You can set each event to Private, Shared, or Special.</p>
+  </div>
+  <div class="item">
+    <p class="q">Can I use the app on my own?</p>
+    <p class="a">Absolutely. You don't need anyone else — create a space, add your countdowns, and use the widgets and calendar just for yourself.</p>
+  </div>
+  <div class="item">
+    <p class="q">How do the widgets work?</p>
+    <p class="a">Add a SharedCountdowns widget from your home screen or lock screen. It shows your upcoming events and updates automatically as they get closer.</p>
+  </div>
+  <div class="item">
+    <p class="q">What does Premium include?</p>
+    <p class="a">Premium unlocks unlimited groups, calendar import, custom colors, and photo icons. It's available as a monthly, yearly, or lifetime purchase.</p>
+  </div>
+  <div class="item">
+    <p class="q">I can't get notifications.</p>
+    <p class="a">Notifications are set per device. Go to Settings inside the app to check they're on, and make sure notifications are allowed for SharedCountdowns in your phone's system Settings.</p>
+  </div>
+</section>
+
+<footer><a href="privacy.html">Privacy policy</a><a href="../index.html">Interstices</a><span>© 2026 Interstices. All rights reserved.</span></footer>
+</div>
+</body>
+</html>
