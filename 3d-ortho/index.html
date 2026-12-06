@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>3D Ortho</title>
+<meta name="description" content="3D Ortho: surgical anatomy you can turn in your hands. Orthopaedic procedures, implants and measurements in 3D. In development.">
+<meta property="og:title" content="3D Ortho">
+<meta property="og:description" content="Surgical anatomy you can turn in your hands.">
+<link rel="icon" href="../img/3d-ortho-icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* The app's own room: the dark of its 3D stage, bone white, the coral of its mark */
+:root{color-scheme:dark;--bg:#121214;--panel:#1b1b1f;--ink:#f4f1ea;--muted:#a9a6a0;--coral:#ff6b55;--line:#2c2c32}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--coral);text-underline-offset:4px}
+a:focus-visible{outline:2px solid var(--coral);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(24px,env(safe-area-inset-left));padding-right:max(24px,env(safe-area-inset-right))}
+header.top{padding-block:22px;font-size:15px}
+header.top a{text-decoration:none;color:var(--muted);font-weight:500}
+header.top a:hover{color:var(--ink)}
+.hero{display:grid;grid-template-columns:auto 1fr;gap:clamp(24px,5vw,56px);align-items:center;padding-block:clamp(48px,10vw,120px) clamp(40px,6vw,72px)}
+.mark{width:clamp(120px,18vw,190px);aspect-ratio:1;border-radius:24%;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+.mark svg{width:100%;height:100%;display:block}
+h1{font-size:clamp(44px,8vw,84px);line-height:1;letter-spacing:-.04em;margin:0 0 14px;font-weight:800}
+.tag{font-size:clamp(20px,2.6vw,27px);line-height:1.3;color:var(--muted);margin:0;max-width:26ch}
+.state{display:inline-block;margin-top:24px;font-weight:500;font-size:15px;padding:9px 14px;border:1px solid var(--line);border-radius:14px}
+.state i{display:inline-block;width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--coral);margin-right:8px;vertical-align:1px}
+.what{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,4vw,40px);padding-block:clamp(48px,7vw,80px);border-top:1px solid var(--line)}
+.what h2{font-size:19px;margin:0 0 6px}
+.what p{margin:0;color:var(--muted)}
+.note{padding-bottom:48px;color:var(--muted);max-width:60ch}
+footer{border-top:1px solid var(--line);padding-block:22px 40px;color:var(--muted);font-size:14px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer a{text-decoration:none;color:var(--muted)}
+@media (prefers-reduced-motion:no-preference){
+  #stem{animation:slide 1s .15s cubic-bezier(.2,.7,.1,1) both}
+  #head{animation:drop .7s .9s cubic-bezier(.3,1.5,.5,1) both;transform-box:fill-box;transform-origin:center}
+  #cup{stroke-dasharray:60;animation:drawcup 1s cubic-bezier(.2,.7,.1,1) both}
+  @keyframes drawcup{from{stroke-dashoffset:60}to{stroke-dashoffset:0}}
+  @keyframes slide{from{transform:translate(10px,14px);opacity:0}to{transform:none;opacity:1}}
+  @keyframes drop{from{transform:translateY(-18px) scale(.6);opacity:0}to{transform:none;opacity:1}}
+}
+@media (max-width:760px){.hero{grid-template-columns:1fr}.what{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><a href="../index.html">← Interstices</a></header>
+
+<section class="hero">
+  <div class="mark" aria-hidden="true">
+    <svg viewBox="0 0 64 64"><defs><radialGradient id="g" cx="50%" cy="30%" r="80%"><stop offset="0" stop-color="#2a2b31"/><stop offset="1" stop-color="#131316"/></radialGradient></defs><rect width="64" height="64" fill="url(#g)"/><g transform="translate(10.5 8) scale(.74)"><path id="cup" d="M10.1 28.3A16.5 16.5 0 0 1 34.2 9.7" fill="none" stroke="#f4f1ea" stroke-width="6.5" stroke-linecap="round"/><path id="stem" d="M30.5 33.5 36.5 27.5 47 36 44.5 56.5Q43 59.5 41.5 56.5L39 45Q37.5 38.5 30.5 33.5Z" fill="#f4f1ea" stroke="#f4f1ea" stroke-width="3" stroke-linejoin="round"/><circle id="head" cx="26" cy="24" r="9.5" fill="#ff6b55"/></g></svg>
+  </div>
+  <div>
+    <h1>3D Ortho</h1>
+    <p class="tag">Surgical anatomy you can turn in your hands.</p>
+    <span class="state"><i></i>In development for iPhone, iPad and Android</span>
+  </div>
+</section>
+
+<section class="what">
+  <div><h2>Procedures, step by step</h2><p>Approaches, reductions and fixation in 3D, one step at a time, with the views that matter for each step.</p></div>
+  <div><h2>Implants you can study</h2><p>Plates, screws, nails and joint replacements placed on real anatomy, with the cuts and sizes shown.</p></div>
+  <div><h2>Measurements that move</h2><p>Alignment, angles and implant positions measured on the bone, so you can see what changes when something moves.</p></div>
+</section>
+
+<p class="note">Made for orthopaedic residents and surgeons by an orthopaedic surgeon in training. To hear when it is out, write to <a href="mailto:f.binmubarak@gmail.com?subject=3D%20Ortho">f.binmubarak@gmail.com</a>.</p>
+
+<footer><a href="../index.html">Interstices</a><span>© 2026 Faisal Mubarak</span></footer>
+</div>
+</body>
+</html>
