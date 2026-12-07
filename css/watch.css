@@ -84,3 +84,8 @@ html{overflow-x:clip}
 /* ---------- contact ---------- */
 .panel{text-align:center}
 footer{color:#8b867c}
+
+/* ---------- the wordmark always stays on one line, sized to the width it has ---------- */
+.hero{container-type:inline-size}
+.hero .mark span{white-space:nowrap}
+@media (min-width:601px){.hero .mark{font-size:clamp(46px,13.2cqw,148px)}}
