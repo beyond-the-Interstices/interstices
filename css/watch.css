@@ -1,0 +1,86 @@
+/* Watchmaking layer for the Interstices home page.
+   Black movement plates with polished gold edges and Art Deco cut corners, faint Geneva stripes,
+   perlage behind the name, an engineering plate of the bone. Replaces the steampunk layer. */
+
+:root{--cut:18px}
+html{overflow-x:clip}
+.hero{overflow:visible}
+.dust{display:none}
+.lede{text-shadow:0 0 14px #0b0907,0 0 6px #0b0907}
+
+/* ---------- the Deco-cut plate: a gold edge, a black striped face, an inner line open at the corners ---------- */
+.leafp,.plate,.card,.panel{
+  --c2:calc(var(--cut) - 1px);
+  position:relative;isolation:isolate;border:0;outline:0;box-shadow:none;
+  background:linear-gradient(135deg,#f0d48e,#a5803b 35%,#6e5424 55%,#d8b46a 80%,#8a6a2c);
+  clip-path:polygon(var(--cut) 0,calc(100% - var(--cut)) 0,100% var(--cut),100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,var(--cut) 100%,0 calc(100% - var(--cut)),0 var(--cut))}
+.leafp::before,.plate::before,.card::before,.panel::before{
+  content:"";display:block;position:absolute;inset:1px;z-index:-1;border:0;
+  clip-path:polygon(var(--c2) 0,calc(100% - var(--c2)) 0,100% var(--c2),100% calc(100% - var(--c2)),calc(100% - var(--c2)) 100%,var(--c2) 100%,0 calc(100% - var(--c2)),0 var(--c2));
+  background:repeating-linear-gradient(-28deg,rgba(255,240,210,.02) 0 14px,transparent 14px 28px),linear-gradient(180deg,#1b1814,#0d0b09)}
+.leafp::after,.plate::after,.card::after,.panel::after{
+  content:"";position:absolute;inset:7px;border:1px solid rgba(216,180,106,.3);pointer-events:none;
+  clip-path:polygon(var(--cut) 0,calc(100% - var(--cut)) 0,100% var(--cut),100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,var(--cut) 100%,0 calc(100% - var(--cut)),0 var(--cut))}
+.js .panel[data-r]:not(.in)::before{inset:1px}
+
+/* ---------- the apps ---------- */
+.screen{gap:clamp(14px,2vw,24px)}
+.leafp,.leafp:nth-child(2){padding:0 clamp(18px,2.4vw,32px) 34px}
+.icon{margin-top:clamp(30px,3.4vw,42px);width:124px;height:124px;padding:15px;border-radius:50%;
+  background:radial-gradient(circle,#0d0b09 64%,#1a1611);border:1px solid #d8b46a;outline:1px solid rgba(216,180,106,.3);outline-offset:5px;
+  box-shadow:inset 0 0 0 4px #14110e,inset 0 0 0 5px rgba(216,180,106,.45)}
+.icon img{border-radius:22%}
+.screen.in .icon{animation:none}
+.icon:hover{transform:translateY(-4px);outline-offset:8px;box-shadow:inset 0 0 0 4px #14110e,inset 0 0 0 5px rgba(216,180,106,.45),0 16px 36px rgba(0,0,0,.5),0 0 34px color-mix(in srgb,var(--c) 35%,transparent)}
+.leafp h3{margin-top:24px}
+@media (prefers-reduced-motion:no-preference){
+  .js .screen .leafp:nth-child(n){transform:translateY(26px);filter:none;opacity:0;transition:opacity .9s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
+  .js .screen .leafp:nth-child(2){transition-delay:.12s}
+  .js .screen .leafp:nth-child(3){transition-delay:.24s}
+  .js .screen.in .leafp:nth-child(n),.js .screen .leafp.in:nth-child(n){transform:none;opacity:1}
+}
+
+/* ---------- the name: perlage ground, the drawing beside the words ---------- */
+.shell{
+  background:
+    radial-gradient(circle,rgba(255,240,210,.045),transparent 68%) 0 0/26px 22px,
+    radial-gradient(circle,rgba(255,240,210,.045),transparent 68%) 13px 11px/26px 22px,
+    linear-gradient(180deg,#100e0b,#0b0907);
+  border-block:1px solid rgba(200,162,86,.35);padding-block:clamp(56px,8vw,104px)}
+.nameplate{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,3vw,36px);max-width:1240px;margin:0 auto;align-items:stretch}
+.card,.nameplate .card{max-width:none;margin:0;display:flex;flex-direction:column;justify-content:center;color:var(--ink);padding:clamp(30px,4vw,52px)}
+.js .card[data-r],.js .card[data-r].in{box-shadow:none;outline:0}
+.card h2{color:transparent;background:linear-gradient(180deg,#f2dc9c,#c8a256 55%,#a9853f);-webkit-background-clip:text;background-clip:text}
+.card .def{color:var(--muted)}
+.card p:last-child{color:var(--muted)}
+.plate{margin:0;padding:clamp(20px,2.6vw,32px)}
+.plate-svg{display:block;width:100%;height:auto}
+.plate figcaption{margin-top:10px;font-size:14px;color:var(--muted);text-align:center;font-style:italic}
+.plate-svg .grid path{stroke:rgba(200,162,86,.07);stroke-width:1}
+.plate-svg .ln{fill:none;stroke:#c8a256;stroke-width:1.2}
+.plate-svg .heavy{stroke-width:2}
+.plate-svg .thin{stroke-width:.8;stroke:#a68a55}
+.plate-svg .dash{stroke-dasharray:5 4}
+.plate-svg .chain{stroke-dasharray:14 4 2 4;stroke:#8f6d2e}
+.plate-svg .trab{stroke:#d9b56d;stroke-width:1}
+.plate-svg .arrow{fill:#a68a55}
+.plate-svg .cortex{fill:none;stroke:rgba(200,162,86,.3)}
+.plate-svg .hatch{stroke:#8a6a2c;stroke-width:1}
+.plate-svg .marrow{fill:rgba(168,35,27,.55);stroke:#a8231b}
+.plate-svg .lab{font:500 12px "Josefin Sans",sans-serif;fill:#d8cdb6;letter-spacing:.04em}
+.plate-svg .c{text-anchor:middle}
+.plate-svg .title path{fill:none;stroke:#8a6a2c}
+.plate-svg .tb{font:12px Limelight,serif;fill:#e7c873;letter-spacing:.08em}
+.plate-svg .tb2{font:10px "Josefin Sans",sans-serif;fill:#a69d8c}
+@media (max-width:900px){.nameplate{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:no-preference){
+  .js .plate .ln:not(.dash):not(.chain){stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 2.6s cubic-bezier(.5,0,.2,1)}
+  .js .plate .trab{transition-delay:1.2s;transition-duration:3s}
+  .js .plate.in .ln:not(.dash):not(.chain){stroke-dashoffset:0}
+  .js .plate .lab,.js .plate .marrow,.js .plate .hatch,.js .plate .dash,.js .plate .chain,.js .plate .arrow,.js .plate .tb,.js .plate .tb2{opacity:0;transition:opacity 1s ease 1.8s}
+  .js .plate.in .lab,.js .plate.in .marrow,.js .plate.in .hatch,.js .plate.in .dash,.js .plate.in .chain,.js .plate.in .arrow,.js .plate.in .tb,.js .plate.in .tb2{opacity:1}
+}
+
+/* ---------- contact ---------- */
+.panel{text-align:center}
+footer{color:#8b867c}
