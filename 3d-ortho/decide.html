@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Review request · 3D Ortho</title>
+<link rel="icon" href="../img/3d-ortho-icon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:dark;--bg:#121214;--panel:#1b1b1f;--ink:#f4f1ea;--muted:#a9a6a0;--coral:#ff6b55;--line:#2c2c32}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding:clamp(32px,8vw,72px) max(20px,env(safe-area-inset-left))}
+h1{font-size:26px;margin:0 0 18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0}
+dt{color:var(--muted);font-size:14px;padding-top:2px}
+dd{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
+.row{display:flex;gap:12px;margin-top:22px}
+button{flex:1;font:inherit;font-weight:700;border-radius:12px;padding:13px 16px;cursor:pointer;border:1px solid var(--line)}
+.yes{background:var(--coral);color:#121214;border-color:var(--coral)}
+.no{background:transparent;color:var(--ink)}
+.yes.pick,.no.pick{outline:2px solid var(--ink);outline-offset:2px}
+button:disabled{opacity:.6;cursor:progress}
+.msg{color:var(--muted);margin:16px 0 0}
+</style>
+</head>
+<body>
+<main>
+  <h1>3D Ortho access request</h1>
+  <div class="card" id="card"><p class="msg">Loading…</p></div>
+</main>
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+const sb = createClient("https://evvniyinywrykaquckjn.supabase.co", "sb_publishable_7Xfzkwx8HqSgG5x2myQWjw_7CPJQy-y", { auth: { persistSession: false } });
+const card = document.getElementById("card");
+const q = new URLSearchParams(location.search);
+const token = q.get("t") || "";
+const preset = q.get("a");
+// Keep the token out of the address bar and history once read.
+history.replaceState(null, "", location.pathname);
+
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const msg = (t) => { card.innerHTML = `<p class="msg" style="margin:0">${esc(t)}</p>`; };
+
+const { data, error } = await sb.rpc("review_request", { p_token: token });
+const r = Array.isArray(data) ? data[0] : data;
+if (error || !r) {
+  msg("This link isn't valid, or the request has already been decided.");
+} else {
+  const when = new Date(r.created_at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
+  card.innerHTML = `
+    <dl>
+      <dt>Name</dt><dd>${esc(r.full_name)}</dd>
+      <dt>Email</dt><dd>${esc(r.email)}</dd>
+      <dt>Role</dt><dd>${esc(r.role)}</dd>
+      <dt>Institution</dt><dd>${esc(r.institution)}</dd>
+      <dt>Country</dt><dd>${esc(r.country)}</dd>
+      ${r.note ? `<dt>Note</dt><dd>${esc(r.note)}</dd>` : ""}
+      <dt>Sent</dt><dd>${esc(when)}</dd>
+    </dl>
+    <div class="row">
+      <button class="no${preset === "decline" ? " pick" : ""}" data-a="decline">Decline</button>
+      <button class="yes${preset === "approve" ? " pick" : ""}" data-a="approve">Approve</button>
+    </div>
+    <p class="msg">${preset === "approve" ? "Tap Approve to confirm. They'll get an email." : preset === "decline" ? "Tap Decline to confirm." : "Approving sends them an email."}</p>`;
+  card.querySelectorAll("button").forEach((b) => b.addEventListener("click", async () => {
+    card.querySelectorAll("button").forEach((x) => (x.disabled = true));
+    const { data: ok, error } = await sb.rpc("decide_request", { p_token: token, p_action: b.dataset.a });
+    if (error || !ok) { msg("That didn't go through. The request may already have been decided."); return; }
+    msg(b.dataset.a === "approve" ? `Approved. ${r.full_name} has been emailed.` : `Declined. ${r.full_name} will see this when they next sign in.`);
+  }));
+}
+</script>
+</body>
+</html>

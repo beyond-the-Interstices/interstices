@@ -32,6 +32,30 @@ h1{font-size:clamp(44px,8vw,84px);line-height:1;letter-spacing:-.04em;margin:0 0
 .what h2{font-size:19px;margin:0 0 6px}
 .what p{margin:0;color:var(--muted)}
 .note{padding-bottom:48px;color:var(--muted);max-width:60ch}
+.access{display:grid;grid-template-columns:1fr minmax(0,440px);gap:clamp(24px,5vw,56px);padding-block:clamp(48px,7vw,80px);border-top:1px solid var(--line)}
+.access h2{font-size:clamp(26px,3.4vw,34px);letter-spacing:-.02em;margin:0 0 10px}
+.access .acc-intro p{color:var(--muted);margin:0 0 12px;max-width:42ch}
+.access .who b{color:var(--ink);font-weight:500}
+.acc-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(20px,3vw,28px)}
+.acc-card form{display:grid;gap:6px}
+.acc-card label{font-size:14px;font-weight:500;color:var(--muted);margin-top:10px}
+.acc-card label:first-child{margin-top:0}
+.acc-card .opt{font-weight:400}
+.acc-card input,.acc-card select,.acc-card textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;width:100%}
+.acc-card textarea{resize:vertical}
+.acc-card input:focus-visible,.acc-card select:focus-visible,.acc-card textarea:focus-visible{outline:2px solid var(--coral);outline-offset:1px;border-color:transparent}
+.acc-card #acc-code{font-size:22px;letter-spacing:.3em}
+.acc-card button[type=submit]{margin-top:16px;font:inherit;font-weight:700;color:#121214;background:var(--coral);border:0;border-radius:12px;padding:12px 16px;cursor:pointer}
+.acc-card button[type=submit]:disabled{opacity:.6;cursor:progress}
+.acc-card button[type=submit]:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.acc-card .fine{font-size:14px;color:var(--muted);margin:10px 0 0}
+.acc-card .err{font-size:14px;color:#ff9a8b;margin:10px 0 0}
+.acc-card h3{font-size:20px;margin:0 0 6px}
+.acc-card [data-step] p{margin:0;color:var(--muted)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--coral);margin-right:10px;vertical-align:2px}
+.dot.on{background:var(--coral)}
+.linkish{font:inherit;color:var(--coral);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+@media (max-width:760px){.access{grid-template-columns:1fr}}
 footer{border-top:1px solid var(--line);padding-block:22px 40px;color:var(--muted);font-size:14px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 footer a{text-decoration:none;color:var(--muted)}
 @media (prefers-reduced-motion:no-preference){
@@ -66,7 +90,76 @@ footer a{text-decoration:none;color:var(--muted)}
   <div><h2>Measurements that move</h2><p>Alignment, angles and implant positions measured on the bone, so you can see what changes when something moves.</p></div>
 </section>
 
-<p class="note">Made for orthopaedic residents and surgeons by an orthopaedic surgeon in training. To hear when it is out, write to <a href="mailto:f.binmubarak@gmail.com?subject=3D%20Ortho">f.binmubarak@gmail.com</a>.</p>
+<section class="access" id="access" aria-labelledby="acc-h">
+  <div class="acc-intro">
+    <h2 id="acc-h">Early access</h2>
+    <p>3D Ortho opens to a small group first. Sign in with your email, tell me who you are, and I review every request myself.</p>
+    <p class="who" hidden>Signed in as <b></b> · <button type="button" class="linkish signout">Sign out</button></p>
+  </div>
+
+  <div class="acc-card">
+    <div data-step="email">
+      <form>
+        <label for="acc-email">Email</label>
+        <input id="acc-email" type="email" autocomplete="email" required placeholder="you@hospital.org">
+        <button type="submit">Send me a code</button>
+        <p class="err" role="alert" hidden></p>
+        <p class="fine">You'll get a sign-in code by email. No password.</p>
+      </form>
+    </div>
+
+    <div data-step="code" hidden>
+      <form>
+        <label for="acc-code">Code sent to <span class="sent-to"></span></label>
+        <input id="acc-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,10}" maxlength="11" required placeholder="12345678">
+        <button type="submit">Continue</button>
+        <p class="err" role="alert" hidden></p>
+        <p class="fine">Not there? Check spam, or <button type="button" class="linkish other-email">use another email</button>.</p>
+      </form>
+    </div>
+
+    <div data-step="form" hidden>
+      <form>
+        <label for="acc-name">Full name</label>
+        <input id="acc-name" autocomplete="name" required maxlength="120">
+        <label for="acc-role">Role</label>
+        <select id="acc-role" required>
+          <option value="">Choose…</option>
+          <option>Resident</option>
+          <option>Fellow</option>
+          <option>Surgeon</option>
+          <option>Medical student</option>
+          <option>Other healthcare professional</option>
+          <option>Other</option>
+        </select>
+        <label for="acc-inst">Hospital or institution</label>
+        <input id="acc-inst" autocomplete="organization" required maxlength="160">
+        <label for="acc-country">Country</label>
+        <input id="acc-country" autocomplete="country-name" required maxlength="80">
+        <label for="acc-note">Anything you'd like me to know <span class="opt">(optional)</span></label>
+        <textarea id="acc-note" rows="3" maxlength="500"></textarea>
+        <button type="submit">Request access</button>
+        <p class="err" role="alert" hidden></p>
+      </form>
+    </div>
+
+    <div data-step="pending" hidden>
+      <h3><i class="dot"></i>Request received</h3>
+      <p>I'll review it and you'll hear from me by email.</p>
+    </div>
+    <div data-step="approved" hidden>
+      <h3><i class="dot on"></i>You're approved</h3>
+      <p>3D Ortho isn't open yet. You'll get an email the day it opens, and you'll sign in here with this address.</p>
+    </div>
+    <div data-step="declined" hidden>
+      <h3>Not this time</h3>
+      <p>Access is limited for now and your request wasn't approved. Thank you for your interest.</p>
+    </div>
+  </div>
+</section>
+
+<p class="note">Made for orthopaedic residents and surgeons by an orthopaedic surgeon in training. Questions: <a href="mailto:f.binmubarak@gmail.com?subject=3D%20Ortho">f.binmubarak@gmail.com</a>.</p>
+<script type="module" src="access.js"></script>
 
 <footer><a href="../index.html">Interstices</a><span>© 2026 Faisal Mubarak</span></footer>
 </div>
