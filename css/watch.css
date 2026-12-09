@@ -9,7 +9,7 @@ html{overflow-x:clip}
 .lede{text-shadow:0 0 14px #0b0907,0 0 6px #0b0907}
 
 /* ---------- the Deco-cut plate: a gold edge, a black striped face, an inner line open at the corners ---------- */
-.leafp,.plate,.card,.panel{
+.leafp,.leafp:nth-child(n),.plate,.card,.panel{
   --c2:calc(var(--cut) - 1px);
   position:relative;isolation:isolate;border:0;outline:0;box-shadow:none;
   background:linear-gradient(135deg,#f0d48e,#a5803b 35%,#6e5424 55%,#d8b46a 80%,#8a6a2c);
