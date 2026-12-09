@@ -116,6 +116,7 @@ function mount(el) {
   const rimL = new THREE.DirectionalLight(0x9fb3ff, 0.6); rimL.position.set(-120, -40, -80); scene.add(rimL);
   const camera = new THREE.PerspectiveCamera(28, 1, 1, 5000);
   const controls = new OrbitControls(camera, renderer.domElement);
+  renderer.domElement.style.touchAction = 'pan-y'; // vertical swipes still scroll the page on phones
   controls.enablePan = false; controls.enableDamping = true; controls.dampingFactor = 0.08;
   controls.autoRotate = !reduce; controls.autoRotateSpeed = 1.6;
   let idle; controls.addEventListener('start', () => { controls.autoRotate = false; clearTimeout(idle); el.classList.add('touched'); });
