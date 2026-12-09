@@ -32,7 +32,7 @@ a:focus-visible{outline:2px solid var(--hi);outline-offset:4px}
 .leaf{background:linear-gradient(180deg,var(--hi) 0,var(--gold) 50%,#a9853f 75%,var(--hi) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="css/motion.css?v=202612090227">
+<link rel="stylesheet" href="css/motion.css?v=202612090735">
 </head>
 <body>
 
@@ -143,6 +143,19 @@ a:focus-visible{outline:2px solid var(--hi);outline-offset:4px}
       <div class="links"><a class="btn" href="3d-ortho/index.html">About</a></div>
     </article>
   </div>
+
+  <section class="ortho-feature o3d" aria-labelledby="of-h">
+    <div class="of-model">
+      <div class="ortho3d" data-model="hip" role="img" aria-label="A 3D model you can turn: a total hip replacement or a bone screw"></div>
+      <div class="of-bar"><div class="of-tabs" role="group" aria-label="Model"><button type="button" data-m="hip" aria-pressed="true">Hip replacement</button><button type="button" data-m="screw" aria-pressed="false">Bone screw</button></div><span class="of-hint">Drag to turn</span></div>
+    </div>
+    <div class="of-text">
+      <h3 class="sign leaf" id="of-h">Inside 3D Ortho</h3>
+      <div class="of-item"><h4>Procedures, step by step</h4><p>Approaches, reductions and fixation in 3D, one step at a time, with the views that matter for each step.</p></div>
+      <div class="of-item"><h4>Implants you can study</h4><p>Plates, screws, nails and joint replacements placed on real anatomy, with the cuts and sizes shown.</p></div>
+      <div class="of-item"><h4>Measurements that move</h4><p>Alignment, angles and implant positions measured on the bone, so you can see what changes when something moves.</p></div>
+    </div>
+  </section>
 </section>
 </div>
 </div>
@@ -204,8 +217,8 @@ footer svg{display:block;width:min(320px,60vw);height:20px;margin:0 auto 18px}
 <div class="w">
 <footer><svg viewBox="0 0 400 24" aria-hidden="true"><use href="#rule"/></svg>© 2026 Faisal Mubarak &nbsp; interstices.ae<span class="credit">Music: Nuages, Django Reinhardt and the Quintette du Hot Club de France, Paris, 1940</span></footer>
 </div>
-<link rel="stylesheet" href="css/watch.css?v=202612090227">
-<script src="js/motion.js?v=202612090227" defer></script>
+<link rel="stylesheet" href="css/watch.css?v=202612090735">
+<script src="js/motion.js?v=202612090735" defer></script>
 <style>
 /* ---- watch movement: shared parts ---- */
 .watch{position:absolute;inset:0;z-index:-1;pointer-events:none}
@@ -433,7 +446,7 @@ function route(){const k=location.hash.slice(1)||'home',v=views.find(x=>x.datase
   if(changed){scrollTo(0,0);v.classList.remove('enter');void v.offsetWidth;v.classList.add('enter');dispatchEvent(new Event('scroll'))}}
 addEventListener('hashchange',route);route();
 document.querySelector('.home').addEventListener('click',e=>{e.preventDefault();history.pushState(null,'',location.pathname);route()});
-/* music: off until the visitor asks; it keeps playing across views */
+/* music: off until the visitor asks; Nuages loops and keeps playing across views */
 const a=document.getElementById('bgm'),b=document.querySelector('.music');a.volume=0;
 let fade;function ramp(to,done){clearInterval(fade);fade=setInterval(()=>{const d=to-a.volume;if(Math.abs(d)<.02){a.volume=to;clearInterval(fade);done&&done()}else a.volume=Math.max(0,Math.min(1,a.volume+Math.sign(d)*.02))},40)}
 b.addEventListener('click',()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Pause music':'Play music');b.title=on?'Pause music':'Play music';
@@ -450,5 +463,31 @@ let raf=0;function f(){raf=0;if(j.offsetParent===null)return;const r=j.getBoundi
  if(k===3){const d=160-t*110;A.forEach(c=>c.setAttribute('cx',320-d/2-0));B.forEach(c=>c.setAttribute('cx',320+d/2))}}
 addEventListener('scroll',()=>{raf||(raf=requestAnimationFrame(f))},{passive:true});addEventListener('resize',f);f();})();
 </script>
+<style>
+/* ===== Inside 3D Ortho: a model to turn, and what the app holds ===== */
+.ortho-feature{--cut:14px;position:relative;isolation:isolate;margin:clamp(20px,2.4vw,28px) 0 0;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(18px,3vw,44px);align-items:center;padding:clamp(20px,3vw,40px);background:var(--m-line);
+  clip-path:polygon(var(--cut) 0,calc(100% - var(--cut)) 0,100% var(--cut),100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,var(--cut) 100%,0 calc(100% - var(--cut)),0 var(--cut))}
+.ortho-feature::before{content:"";position:absolute;inset:1px;z-index:-1;background:radial-gradient(70% 80% at 28% 50%,color-mix(in srgb,var(--ortho) 7%,transparent),transparent 70%),var(--m-face);
+  clip-path:polygon(13px 0,calc(100% - 13px) 0,100% 13px,100% calc(100% - 13px),calc(100% - 13px) 100%,13px 100%,0 calc(100% - 13px),0 13px)}
+.ortho3d{position:relative;height:clamp(300px,34vw,440px);cursor:grab}
+.ortho3d:active{cursor:grabbing}
+.ortho3d canvas{display:block;width:100%;height:100%}
+.of-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:10px}
+.of-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.of-tabs button{font:inherit;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);background:transparent;border:1px solid var(--m-line);padding:8px 12px 6px;cursor:pointer}
+.of-tabs button:hover{color:var(--m-hi);border-color:var(--m-acc)}
+.of-tabs button[aria-pressed="true"]{color:var(--m-hi);border-color:var(--ortho)}
+.of-hint{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);transition:opacity .6s}
+.ortho3d.touched ~ .of-bar .of-hint,.o3d:has(.touched) .of-hint{opacity:0}
+.o3d.no3d .of-model{display:none}.o3d.no3d{grid-template-columns:1fr}
+.of-text{text-align:left}
+.of-text h3{margin:0 0 18px}
+.of-item{padding:16px 0;border-top:1px solid var(--m-line)}
+.of-item h4{margin:0 0 4px;font-weight:400;font-size:clamp(18px,1.6vw,20px);color:var(--m-hi)}
+.of-item p{margin:0;color:var(--muted);line-height:1.55}
+@media (max-width:860px){.ortho-feature{grid-template-columns:1fr}.ortho3d{height:min(78vw,380px)}}
+</style>
+<script type="importmap">{"imports":{"three":"./js/vendor/three.module.min.js"}}</script>
+<script type="module" src="js/ortho3d.js?v=202612090735"></script>
 </body>
 </html>
