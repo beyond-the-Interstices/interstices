@@ -35,7 +35,7 @@ footer a{color:var(--muted);text-decoration:none}
 <header class="top"><a href="index.html">← Shared Countdowns</a><a href="support.html">Support</a></header>
 
 <h1>SharedCountdowns Privacy Policy</h1>
-<p class="muted">Applies to the iPhone and Android apps. Last updated: 3 December 2026.</p>
+<p class="muted">Applies to the iPhone and Android apps. Last updated: 9 December 2026.</p>
 
 <p>SharedCountdowns lets you count down to events and share them with the people you choose. This page explains what the app stores, why, and how to delete it.</p>
 
@@ -46,7 +46,8 @@ footer a{color:var(--muted);text-decoration:none}
   <li><strong>Groups:</strong> the groups you belong to, your role in each, the display name and colour you choose for each group, invite codes, and which events you have pinned.</li>
   <li><strong>An account identifier:</strong> created anonymously the first time you open the app. You don't need an email address or password to use SharedCountdowns.</li>
   <li><strong>Your email address, only if you choose to save your account.</strong> It is used only to send you a one-time sign-in code, so you can restore your countdowns on a new phone. It is never used for marketing.</li>
-  <li><strong>A notification token, only if you turn on notifications about other people's changes.</strong> This lets us tell your phone when someone in your group adds or changes an event.</li>
+  <li><strong>A notification token, only if you turn on notifications about other people's changes.</strong> This lets us tell your phone when someone in your group adds or changes an event, or sends a reaction.</li>
+  <li><strong>Reactions, from version 1.4.2:</strong> when you send a reaction (such as a heart) on a shared countdown, we store which countdown, which reaction, your display name and the time, so the rest of the group can see it. Reactions are deleted after 30 days.</li>
   <li><strong>Calendar subscription settings, only if you use the calendar feed:</strong> a private feed link and the events you've chosen to leave out of it.</li>
   <li><strong>A few in-app events, from version 1.4.1:</strong> such as "opened the app", "created a countdown", "shared an invite", "saw the Premium screen" or "bought Premium", with the date, the app version and whether it's iPhone or Android, linked to your account identifier. They tell us which features help people, so we know what to improve. They never include your countdown titles, notes or photos, aren't shared with anyone, and are deleted with your account.</li>
 </ul>
@@ -71,6 +72,7 @@ footer a{color:var(--muted);text-decoration:none}
 <ul>
   <li><strong>Supabase:</strong> hosts the database and sign-in. All data is sent over encrypted connections (HTTPS).</li>
   <li><strong>Apple Push Notification service:</strong> delivers notifications on iPhone.</li>
+  <li><strong>Firebase Cloud Messaging (Google):</strong> delivers notifications on Android, from version 1.4.2. It receives only the notification token and the notification text.</li>
   <li><strong>Apple App Store and Google Play:</strong> process Premium purchases and subscriptions. We never see your payment details.</li>
 </ul>
 
