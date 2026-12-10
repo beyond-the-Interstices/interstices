@@ -59,6 +59,7 @@ h1{font-size:clamp(44px,8vw,84px);line-height:1;letter-spacing:-.04em;margin:0 0
 @media (max-width:760px){.access{grid-template-columns:1fr}}
 footer{border-top:1px solid var(--line);padding-block:22px 40px;color:var(--muted);font-size:14px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 footer a{text-decoration:none;color:var(--muted)}
+footer .counted{flex-basis:100%;font-size:12px;opacity:.8}
 @media (prefers-reduced-motion:no-preference){
   #stem{animation:slide 1s .15s cubic-bezier(.2,.7,.1,1) both}
   #head{animation:drop .7s .9s cubic-bezier(.3,1.5,.5,1) both;transform-box:fill-box;transform-origin:center}
@@ -168,7 +169,7 @@ footer a{text-decoration:none;color:var(--muted)}
 <p class="note">Made for orthopaedic residents and surgeons by an orthopaedic surgeon in training. Questions: <a href="mailto:f.binmubarak@gmail.com?subject=3D%20Ortho">f.binmubarak@gmail.com</a>.</p>
 <script type="module" src="access.js"></script>
 
-<footer><a href="../index.html">Interstices</a><span>© 2026 Faisal Mubarak</span></footer>
+<footer><a href="../index.html">Interstices</a><span>© 2026 Faisal Mubarak</span><small class="counted">Visits are counted without cookies; nothing about you is stored.</small></footer>
 </div>
 <style>
 /* a model to turn, in the app's own room */
@@ -186,7 +187,7 @@ footer a{text-decoration:none;color:var(--muted)}
 .o3d.no3d{display:none}
 </style>
 <script type="importmap">{"imports":{"three":"../js/vendor/three.module.min.js"}}</script>
-<script type="module" src="../js/ortho3d.js?v=202612100917"></script>
-<script src="/js/count.js?v=202612100917" defer></script>
+<script type="module" src="../js/ortho3d.js?v=202612101116"></script>
+<script src="/js/count.js?v=202612101116" defer></script>
 </body>
 </html>

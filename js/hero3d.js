@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
 import { RoomEnvironment } from './vendor/RoomEnvironment.js';
-import { escapement, state, SPRING } from './escapement.js?v=202612100917';
+import { escapement, state, SPRING } from './escapement.js?v=202612101116';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || '#0e0f11';
