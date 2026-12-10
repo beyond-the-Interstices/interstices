@@ -4,7 +4,7 @@ const sb = createClient("https://evvniyinywrykaquckjn.supabase.co", "sb_publisha
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false },
 });
 const $ = s => document.querySelector(s);
-const NAMES = { '/': 'Home', '/#apps': 'Apps', '/#name': 'The name', '/#contact': 'Contact', '/3d-ortho/': '3D Ortho', '/actin/': 'Actin', '/shared-countdowns/': 'Shared Countdowns' };
+const NAMES = { '/': 'Home', '/#apps': 'Apps', '/#name': 'The name', '/#contact': 'Contact', '/3d-ortho/': '3D Ortho', '/actin/': 'Actin', '/shared-countdowns/': 'Shared Countdowns', '/ortho/': 'Ortho', '/ortho/proximal-humerus/': 'Ortho › Proximal humerus' };
 const label = p => NAMES[p] || p.replace(/\.html$/, '').split('/').filter(Boolean).map((x, i, a) => NAMES['/' + x + '/'] || x).join(' › ');
 let email = '', days = 30;
 

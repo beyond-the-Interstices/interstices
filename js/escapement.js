@@ -2,7 +2,7 @@
 // Geometry (Playtner's construction): 15 teeth, pallets spanning 2.5 spaces, lock 1.5 deg, run 0.25 deg, drop 1.5 deg,
 // draw 12 deg, fork 10.25 deg bank to bank, lift angle 50 deg. Balance: 220 deg amplitude, 21,600 vph (3 Hz) in a real watch.
 // The escape wheel's angle against the fork's angle comes from a contact simulation of the outlines (tools/escapement_data.py).
-import { escapement as E } from './escapement-data.js?v=202612101116';
+import { escapement as E } from './escapement-data.js?v=202612102155';
 export { E as escapement };
 
 // one full oscillation: real speed is 1/3 s; the site shows it calmer, at 3 s (one ninth), with every phase in proportion
