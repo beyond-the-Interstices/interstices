@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark only">
+<meta name="robots" content="noindex, nofollow">
+<title>Visits · Interstices</title>
+<link rel="icon" href="/img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Limelight&family=Josefin+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e0f11;--panel:#16181b;--edge:rgba(217,220,225,.14);--ink:#e4e6ea;--muted:#8d929b;--gold:#d8b46a;--gold-lo:#7d6634;--err:#e0806f}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.5 "Josefin Sans",system-ui,sans-serif}
+.w{max-width:880px;margin:0 auto;padding:clamp(20px,4vw,40px) clamp(18px,4vw,32px) 64px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:clamp(28px,5vw,48px)}
+.top a{color:var(--muted);text-decoration:none;letter-spacing:.14em;text-transform:uppercase;font-size:13px}
+.top a:hover{color:var(--ink)}
+h1{font:400 clamp(34px,6vw,52px)/1 Limelight,serif;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);margin:0}
+.who{color:var(--muted);font-size:14px}
+.who button{margin-left:10px}
+button,input{font:inherit;color:inherit}
+button{background:none;border:1px solid var(--edge);border-radius:999px;padding:7px 16px;cursor:pointer;letter-spacing:.06em}
+button:hover{border-color:var(--gold)}
+button.primary{background:var(--gold);color:#16120a;border-color:var(--gold);font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:18px;padding:clamp(20px,4vw,32px);max-width:440px}
+.card p{margin:0 0 16px;color:var(--muted)}
+label{display:block;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+input{width:100%;background:#0b0c0e;border:1px solid var(--edge);border-radius:10px;padding:11px 13px;margin-bottom:14px}
+input:focus,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.err{color:var(--err);font-size:14px;margin:0 0 12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.link{border:0;padding:0;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.range{display:flex;gap:8px;margin:0 0 24px}
+.range button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1.6vw,12px);margin-bottom:28px}
+.num{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:16px 18px}
+.num b{display:block;font:400 clamp(24px,6vw,40px)/1.1 Limelight,serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.num span{color:var(--muted);font-size:14px}
+h2{font:400 15px/1.2 "Josefin Sans",sans-serif;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:34px 0 12px}
+.chart{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:18px 16px 10px}
+.chart svg{display:block;width:100%;height:180px}
+.chart .axis{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:6px}
+.bar{fill:var(--gold)}.bar.zero{fill:var(--gold-lo);opacity:.4}
+.list{list-style:none;margin:0;padding:0;background:var(--panel);border:1px solid var(--edge);border-radius:14px;overflow:hidden}
+.list li{position:relative;display:flex;justify-content:space-between;gap:14px;padding:11px 16px;border-top:1px solid var(--edge)}
+.list li:first-child{border-top:0}
+.list li i{position:absolute;inset:0 auto 0 0;background:rgba(216,180,106,.1);pointer-events:none}
+.list li span,.list li b{position:relative}
+.list li b{font-weight:400;font-variant-numeric:tabular-nums;color:var(--ink)}
+.empty{color:var(--muted);padding:14px 16px}
+.note{color:var(--muted);font-size:13px;margin-top:28px}
+@media(max-width:560px){.who span{display:none}.num{padding:12px 12px}.num span{font-size:12px}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="top"><a href="/">Interstices</a><div class="who" hidden><span></span><button class="signout" type="button">Sign out</button></div></div>
+  <h1>Visits</h1>
+  <p style="color:var(--muted);margin:10px 0 clamp(24px,4vw,36px)">Counted without cookies; nothing about visitors is kept.</p>
+
+  <div data-step="email" hidden class="card">
+    <form><p>Sign in with your email. A code will be sent to it.</p>
+      <label for="st-email">Email</label><input id="st-email" type="email" autocomplete="email" required>
+      <p class="err" hidden></p>
+      <button class="primary" type="submit">Send code</button></form>
+  </div>
+  <div data-step="code" hidden class="card">
+    <form><p>Enter the code sent to <b class="sent-to"></b>.</p>
+      <label for="st-code">Code</label><input id="st-code" inputmode="numeric" autocomplete="one-time-code" required>
+      <p class="err" hidden></p>
+      <div class="row"><button class="primary" type="submit">Sign in</button><button class="link other" type="button">Use another email</button></div></form>
+  </div>
+  <div data-step="denied" hidden class="card"><p>This page is only for the site's owner.</p></div>
+
+  <div data-step="stats" hidden>
+    <div class="range" role="group" aria-label="Period">
+      <button type="button" data-d="7" aria-pressed="false">7 days</button>
+      <button type="button" data-d="30" aria-pressed="true">30 days</button>
+      <button type="button" data-d="90" aria-pressed="false">90 days</button>
+    </div>
+    <div class="nums"><div class="num"><b class="n-today">0</b><span>Today</span></div><div class="num"><b class="n-total">0</b><span class="l-total">Last 30 days</span></div><div class="num"><b class="n-avg">0</b><span>Daily average</span></div></div>
+    <h2>Each day</h2>
+    <div class="chart"><svg class="bars" preserveAspectRatio="none" role="img" aria-label="Visits each day"></svg><div class="axis"><span class="a0"></span><span class="a1"></span></div></div>
+    <h2>Pages</h2><ul class="list pages"></ul>
+    <h2>Came from</h2><ul class="list refs"></ul>
+    <p class="note">A visit is one page opened. Opening Apps, The name or Contact on the home page counts as a page too. Times are in UTC.</p>
+  </div>
+</div>
+<script type="module" src="/stats/stats.js?v=202612101116"></script>
+</body>
+</html>
