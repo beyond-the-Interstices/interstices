@@ -1,5 +1,5 @@
 // The introduction's drawing of the escapement, moved with the same motion as the 3D piece above the name.
-import { state, SPRING, springAngle } from './escapement.js';
+import { state, SPRING, springAngle } from './escapement.js?v=202612100917';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const speed = new URLSearchParams(location.search).get('speed') || 'calm';

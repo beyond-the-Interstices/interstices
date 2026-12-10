@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
 import { RoomEnvironment } from './vendor/RoomEnvironment.js';
-import { escapement, state, SPRING } from './escapement.js';
+import { escapement, state, SPRING } from './escapement.js?v=202612100917';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || '#0e0f11';
@@ -128,6 +128,7 @@ function mount(el) {
     if (model.spin && !reduce) model.spin.rotation.y = t * .25;
     controls && controls.update();
     renderer.render(scene, camera);
+    if (!el.classList.contains('live')) el.classList.add('live'); // the still picture underneath fades out
   }
 }
-document.querySelectorAll('.hero3d').forEach(el => { try { mount(el); } catch (e) { el.remove(); console.warn('3D unavailable', e); } });
+document.querySelectorAll('.hero3d').forEach(el => { try { mount(el); } catch (e) { el.querySelector('canvas')?.remove(); console.warn('3D unavailable, the still picture stays', e); } });

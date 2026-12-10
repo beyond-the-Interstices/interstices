@@ -33,7 +33,7 @@ a:focus-visible{outline:2px solid var(--hi);outline-offset:4px}
 .leaf{background:linear-gradient(180deg,var(--hi) 0,var(--gold) 50%,#a9853f 75%,var(--hi) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="css/motion.css?v=202612090801">
+<link rel="stylesheet" href="css/motion.css?v=202612100917">
 </head>
 <body>
 
@@ -219,8 +219,8 @@ footer svg{display:block;width:min(320px,60vw);height:20px;margin:0 auto 18px}
 <div class="w">
 <footer><svg viewBox="0 0 400 24" aria-hidden="true"><use href="#rule"/></svg>© 2026 Faisal Mubarak &nbsp; interstices.ae<span class="credit">Music: Nuages, Django Reinhardt and the Quintette du Hot Club de France, Paris, 1940</span></footer>
 </div>
-<link rel="stylesheet" href="css/watch.css?v=202612090801">
-<script src="js/motion.js?v=202612090801" defer></script>
+<link rel="stylesheet" href="css/watch.css?v=202612100917">
+<script src="js/motion.js?v=202612100917" defer></script>
 <style>
 /* ---- watch movement: shared parts ---- */
 .watch{position:absolute;inset:0;z-index:-1;pointer-events:none}
@@ -491,15 +491,17 @@ addEventListener('scroll',()=>{raf||(raf=requestAnimationFrame(f))},{passive:tru
 @media (max-width:860px){.ortho-feature{grid-template-columns:1fr}.ortho3d{height:min(78vw,380px)}}
 </style>
 <script type="importmap">{"imports":{"three":"./js/vendor/three.module.min.js"}}</script>
-<script type="module" src="js/ortho3d.js?v=202612090801"></script>
+<script type="module" src="js/ortho3d.js?v=202612100917"></script>
 <style>
 /* the escapement above the name, in 3D */
 .w7 svg>g[transform^="translate(-20 -330)"]{display:none}
 .hero{padding-top:clamp(18px,2.6vw,40px)}
 .hero3d{width:min(760px,94vw);height:clamp(230px,34vh,340px);margin:0 auto clamp(4px,1.2vw,14px);cursor:grab}
-.hero3d:active{cursor:grabbing}.hero3d canvas{display:block;width:100%;height:100%}
+.hero3d:active{cursor:grabbing}.hero3d canvas{display:block;width:100%;height:100%;position:relative;z-index:1}
+.hero3d{position:relative}.hero3d::before{content:"";position:absolute;inset:0;background:url(img/escapement-still.webp?v=202612100917) center/auto 100% no-repeat;transition:opacity .6s;pointer-events:none}.hero3d.live::before{opacity:0}
 </style>
-<script type="module" src="js/hero3d.js?v=202612100900"></script>
-<script type="module" src="js/escape2d.js?v=202612100900"></script>
+<script type="module" src="js/hero3d.js?v=202612100917"></script>
+<script type="module" src="js/escape2d.js?v=202612100917"></script>
+<script src="/js/count.js?v=202612100917" defer></script>
 </body>
 </html>
