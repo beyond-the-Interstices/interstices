@@ -31,11 +31,12 @@ function proximalHumerus(data) {
   const HEADC = [22.6, 8.9, -6.9];
   const none = { t: [0, 0, 0], r: [0, 0, 0] };
   const shaft2 = { t: [-6, -9, -4], r: [-.06, 0, -.1] };          // pectoralis major: medial and anterior
+  // poses checked for clearance between fragments (tools/pose_grid.py, tools/pose_path2.py)
   const states = {
     1: { shaft: none, head: none, gt: none, lt: none },
     2: { shaft: shaft2, head: none, gt: none, lt: none },
-    3: { shaft: shaft2, gt: { t: [3, 10, 7], r: [-.18, 0, -.28] }, head: { t: [0, 1, 0], r: [0, .5, 0], o: HEADC }, lt: { t: [0, 1, 0], r: [0, .5, 0], o: HEADC } },
-    4: { shaft: { t: [-7, -11, -4], r: [-.06, 0, -.1] }, gt: { t: [4, 11, 8], r: [-.18, 0, -.28] }, head: { t: [-2, 3, -5], r: [-.35, -.15, .45] }, lt: { t: [-9, -1, -6], r: [0, 0, .25] } },
+    3: { shaft: shaft2, gt: { t: [12, 0, 14], r: [-.12, 0, -.2] }, head: { t: [0, 1, 0], r: [0, .3, 0], o: HEADC }, lt: { t: [0, 1, 0], r: [0, .3, 0], o: HEADC } },
+    4: { shaft: { t: [-7, -11, -4], r: [-.06, 0, -.1] }, gt: { t: [8, 8, 8], r: [-.12, 0, -.2] }, head: { t: [-5, 5, -1], r: [-.25, -.1, .35] }, lt: { t: [0, -3, -11], r: [0, 0, .2] } },
   };
   const cur = {}, from = {}, to = {};
   for (const k in parts) cur[k] = { t: [0, 0, 0], r: [0, 0, 0], o: null };
