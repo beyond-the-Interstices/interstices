@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
 import { RoomEnvironment } from './vendor/RoomEnvironment.js';
-import { escapement, state, SPRING } from './escapement.js?v=202612102155';
+import { escapement, state, SPRING } from './escapement.js?v=202612121358';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || '#0e0f11';
@@ -17,13 +17,26 @@ function shapeFrom(p) {
   p.holes.forEach(h => s.holes.push(new THREE.Path(h.map(v))));
   return s;
 }
+// perlage: rows of overlapping circular-grained spots, as on a fine movement's plate
+function perlage() {
+  const N = 1024, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d');
+  x.fillStyle = '#17191c'; x.fillRect(0, 0, N, N);
+  const step = 30, r = 22;
+  for (let j = -1; j * step * .87 < N + r; j++) for (let i = -1; i * step < N + r; i++) {
+    const cx = i * step + (j % 2 ? step / 2 : 0), cy = j * step * .87;
+    const g = x.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, '#1f2125'); g.addColorStop(1, '#16181b');
+    x.fillStyle = g; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fill();
+    for (let k = 2; k < r; k += 1.6) { x.strokeStyle = `rgba(255,255,255,${.018 + .028 * (Math.sin(k * 1.3) + 1) / 2})`; x.lineWidth = .7; x.beginPath(); x.arc(cx, cy, k, 0, Math.PI * 2); x.stroke(); }
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;  t.anisotropy = 8; return t;
+}
 function buildEscapement(opts = {}) {
   const E = escapement, root = new THREE.Group(), mech = new THREE.Group(); root.add(mech);
   const gold = new THREE.MeshStandardMaterial({ color: 0xd8b46a, metalness: 1, roughness: .26 });
-  const steel = new THREE.MeshStandardMaterial({ color: 0xc9ccd2, metalness: 1, roughness: .22 });
+  const steel = new THREE.MeshStandardMaterial({ color: 0xe2e5ea, metalness: 1, roughness: .16 });
   const black = new THREE.MeshStandardMaterial({ color: 0x15171a, metalness: .4, roughness: .45 });
   const ruby = new THREE.MeshPhysicalMaterial({ color: 0x7d0816, emissive: 0x3a0410, roughness: .1, clearcoat: .8, clearcoatRoughness: .06, ior: 1.76, envMapIntensity: .6 });
-  const blue = new THREE.MeshStandardMaterial({ color: 0x2d58b8, metalness: 1, roughness: .22 });
+  const blue = new THREE.MeshStandardMaterial({ color: 0x27408a, metalness: 1, roughness: .26 });
   const ex = (polys, depth, mats, bevel, z) => { const g = new THREE.Group(); polys.forEach(p => { const m = new THREE.Mesh(new THREE.ExtrudeGeometry(shapeFrom(p), { depth, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 2, curveSegments: 12 }), mats); g.add(m); }); g.position.z = z; return g; };
   const cyl = (r, z0, z1, mat, x = 0, y = 0, seg = 24) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, z1 - z0, seg), mat); m.rotation.x = Math.PI / 2; m.position.set(x, y, (z0 + z1) / 2); return m; };
   const disc = (r, hole, z0, z1, mat) => { const s = new THREE.Shape(); s.absarc(0, 0, r, 0, Math.PI * 2); if (hole) { const h = new THREE.Path(); h.absarc(0, 0, hole, 0, Math.PI * 2, true); s.holes.push(h); } const m = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: z1 - z0, bevelEnabled: false, curveSegments: 48 }), mat); m.position.z = z0; return m; };
@@ -74,12 +87,19 @@ function buildEscapement(opts = {}) {
   [[...E.cockScrew, 18]].forEach(([x, y, z]) => { const s = cyl(4.4, z, z + 1.6, blue, x, y, 28); mech.add(s); const slot = new THREE.Mesh(new THREE.BoxGeometry(7, .9, .6), black); slot.position.set(x, y, z + 1.7); slot.rotation.z = .5; mech.add(slot); });
   jewelAt(Bx, By, 18);
 
-  mech.position.set(-75, 0, 0);
-  root.rotation.x = -.62; root.rotation.y = .22;
+  // the movement's mainplate underneath, as seen through an exhibition caseback: anthracite with perlage, a polished gold chamfer, and jewelled pivots
+  const PC = [77, 0], PR = 124;
+  const face = new THREE.MeshStandardMaterial({ map: perlage(), metalness: .35, roughness: .6 });
+  const plate = new THREE.Mesh(new THREE.CylinderGeometry(PR, PR, 2.6, 200, 1), [gold, face, face]);
+  plate.rotation.x = Math.PI / 2; plate.position.set(PC[0], PC[1], -12.8); mech.add(plate);
+  [[0, 0], E.F].forEach(([x, y]) => jewelAt(x, y, -11));
+
+  mech.position.set(-PC[0], 0, 0);
+  root.rotation.x = -.5; root.rotation.y = .16;
   const g = new THREE.Group(); g.add(root);
   const D2R = Math.PI / 180;
   return {
-    group: g, radius: 96, tick(t) {
+    group: g, radius: 124, tick(t) {
       if (!reduce) g.rotation.y = Math.sin(t * .22) * .22;
       const { th, phi, psi } = state(t, opts.speed, reduce);
       bal.rotation.z = th * D2R; fork.rotation.z = phi * D2R; esc.rotation.z = psi * D2R;
@@ -100,6 +120,7 @@ function mount(el) {
   const scene = new THREE.Scene();
   scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture;
   const key = new THREE.DirectionalLight(0xfff1dc, 1.3); key.position.set(3, 4, 5); scene.add(key);
+  const rim = new THREE.DirectionalLight(0xffd59a, .7); rim.position.set(-5, 6, -2); scene.add(rim);
   const model = BUILD[kind]({ speed: el.dataset.speed || new URLSearchParams(location.search).get('speed') || 'calm' }); scene.add(model.group);
   const camera = new THREE.PerspectiveCamera(30, 1, .01, 5000);
   const dist = model.radius / Math.sin(THREE.MathUtils.degToRad(15)) * (bg ? .92 : 1.02);
