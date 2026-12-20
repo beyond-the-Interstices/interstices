@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
 import { RoomEnvironment } from './vendor/RoomEnvironment.js';
-import { escapement, state, SPRING } from './escapement.js?v=202612121358';
+import { escapement, state, SPRING } from './escapement.js?v=202612202243';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || '#0e0f11';
@@ -28,7 +28,7 @@ function perlage() {
     x.fillStyle = g; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fill();
     for (let k = 2; k < r; k += 1.6) { x.strokeStyle = `rgba(255,255,255,${.018 + .028 * (Math.sin(k * 1.3) + 1) / 2})`; x.lineWidth = .7; x.beginPath(); x.arc(cx, cy, k, 0, Math.PI * 2); x.stroke(); }
   }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;  t.anisotropy = 8; return t;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / 70, 1 / 70);  t.anisotropy = 8; return t;
 }
 function buildEscapement(opts = {}) {
   const E = escapement, root = new THREE.Group(), mech = new THREE.Group(); root.add(mech);
@@ -87,19 +87,23 @@ function buildEscapement(opts = {}) {
   [[...E.cockScrew, 18]].forEach(([x, y, z]) => { const s = cyl(4.4, z, z + 1.6, blue, x, y, 28); mech.add(s); const slot = new THREE.Mesh(new THREE.BoxGeometry(7, .9, .6), black); slot.position.set(x, y, z + 1.7); slot.rotation.z = .5; mech.add(slot); });
   jewelAt(Bx, By, 18);
 
-  // the movement's mainplate underneath, as seen through an exhibition caseback: anthracite with perlage, a polished gold chamfer, and jewelled pivots
-  const PC = [77, 0], PR = 124;
-  const face = new THREE.MeshStandardMaterial({ map: perlage(), metalness: .35, roughness: .6 });
-  const plate = new THREE.Mesh(new THREE.CylinderGeometry(PR, PR, 2.6, 200, 1), [gold, face, face]);
-  plate.rotation.x = Math.PI / 2; plate.position.set(PC[0], PC[1], -12.8); mech.add(plate);
-  [[0, 0], E.F].forEach(([x, y]) => jewelAt(x, y, -11));
+  // a skeleton lower bridge under the movement, as in an openworked watch: anthracite with perlage, polished gold bevelled edges,
+  // jewelled pivots for the escape wheel, pallet fork and balance, and a blued screw at its foot
+  const PC = [77, 0];
+  const BR = [[-30.8,25.67],[-31.81,27.02],[-34.37,28.54],[-35.77,30.04],[-36.72,32.05],[-36.97,34.6],[-36.21,37.22],[-34.5,39.35],[-32.11,40.67],[-29.4,40.97],[-26.18,39.86],[-23.87,37.37],[-23.0,34.09],[-24.15,29.49],[-23.86,27.76],[-21.27,22.59],[-18.85,18.77],[-16.12,15.25],[-12.48,11.53],[-9.62,9.21],[-7.99,8.71],[-1.16,10.93],[2.06,10.8],[4.29,10.13],[7.04,8.45],[9.09,6.18],[10.5,3.27],[11.21,0.05],[12.02,-1.12],[13.56,-1.97],[18.47,-2.76],[24.44,-2.34],[29.63,-0.7],[31.04,0.64],[32.17,3.69],[33.67,5.71],[36.12,7.35],[39.17,8.0],[41.5,7.68],[43.77,6.6],[45.86,4.51],[48.05,0.27],[52.48,-1.72],[56.69,-2.83],[61.03,-3.36],[65.31,-3.28],[69.66,-2.6],[72.12,-1.91],[73.4,-0.83],[75.52,6.05],[78.71,9.99],[82.13,12.04],[87.11,13.0],[92.07,11.97],[96.27,9.13],[99.06,4.89],[100.33,-1.14],[101.94,-2.8],[109.1,-5.35],[116.29,-7.12],[125.18,-8.13],[131.8,-7.94],[139.95,-6.46],[145.94,-4.39],[151.78,-1.5],[157.46,2.23],[161.25,5.28],[166.38,10.2],[167.1,11.82],[167.07,14.87],[167.93,17.69],[169.43,19.71],[171.88,21.35],[174.15,21.95],[175.89,21.95],[179.53,20.6],[181.26,19.01],[182.37,17.14],[182.99,13.3],[182.03,10.16],[180.03,7.76],[177.42,6.37],[174.26,5.93],[172.96,5.38],[164.42,-2.49],[155.92,-8.35],[146.71,-12.69],[139.86,-14.73],[134.85,-15.64],[125.08,-16.13],[117.26,-15.4],[109.41,-13.75],[96.99,-9.69],[95.39,-10.03],[91.91,-12.04],[88.21,-12.94],[83.33,-12.46],[77.83,-10.05],[67.48,-12.3],[59.06,-12.45],[51.04,-10.91],[42.32,-7.63],[39.17,-8.0],[35.25,-7.53],[28.51,-10.0],[22.62,-11.07],[15.66,-10.93],[7.52,-8.99],[2.23,-10.77],[-0.99,-10.95],[-5.26,-9.66],[-8.55,-6.91],[-10.5,-3.27],[-11.5,1.34],[-18.19,7.0],[-23.17,12.5],[-27.47,18.94]];
+  const bs = new THREE.Shape(BR.map(([x, y]) => new THREE.Vector2(x, y)));
+  const face = new THREE.MeshStandardMaterial({ map: perlage(), metalness: .4, roughness: .55 });
+  const bridge = new THREE.Mesh(new THREE.ExtrudeGeometry(bs, { depth: 1.6, bevelEnabled: true, bevelThickness: .55, bevelSize: .7, bevelSegments: 3, curveSegments: 8 }), [face, gold]);
+  bridge.position.z = -12.4; mech.add(bridge);
+  [[0, 0], E.F, E.B].forEach(([x, y]) => jewelAt(x, y, -10.1));
+  { const s = cyl(3.6, -10.3, -9.1, blue, -30, 34, 28); mech.add(s); const slot = new THREE.Mesh(new THREE.BoxGeometry(5.6, .8, .5), black); slot.position.set(-30, 34, -9); slot.rotation.z = .7; mech.add(slot); }
 
   mech.position.set(-PC[0], 0, 0);
   root.rotation.x = -.5; root.rotation.y = .16;
   const g = new THREE.Group(); g.add(root);
   const D2R = Math.PI / 180;
   return {
-    group: g, radius: 124, tick(t) {
+    group: g, radius: 106, tick(t) {
       if (!reduce) g.rotation.y = Math.sin(t * .22) * .22;
       const { th, phi, psi } = state(t, opts.speed, reduce);
       bal.rotation.z = th * D2R; fork.rotation.z = phi * D2R; esc.rotation.z = psi * D2R;
