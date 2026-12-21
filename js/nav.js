@@ -53,7 +53,7 @@
 
   // resource URLs are pinned to absolute ones as soon as a page is in place, so when the address changes (a click here or
   // the back button) the browser never re-requests the old page's files from the wrong folder
-  const pin = () => D.querySelectorAll('link[href],script[src],img[src],source[src],image[href],video[src],audio[src],iframe[src]').forEach(el => {
+  const pin = () => D.querySelectorAll('link[href],script[src],img[src],image[href],iframe[src]').forEach(el => {   // never media: setting src restarts it
     for (const k of ['href', 'src']) { const v = el.getAttribute(k); if (v && !/^[a-z]+:|^\/\/|^#/i.test(v)) el.setAttribute(k, new URL(v, location.href).href); } });
   raw.add.call(D, 'DOMContentLoaded', pin);
   let globals = new Set(Object.keys(W));
