@@ -5,7 +5,7 @@
   const URL_ = 'https://evvniyinywrykaquckjn.supabase.co/rest/v1/rpc/count_view';
   const KEY = 'sb_publishable_7Xfzkwx8HqSgG5x2myQWjw_7CPJQy-y';
   let ref = '';
-  try { const r = new URL(document.referrer); if (r.hostname && !/interstices\.ae$/.test(r.hostname)) ref = r.hostname.replace(/^www\./, ''); } catch {}
+  if (!window.__navCount) try { const r = new URL(document.referrer); if (r.hostname && !/interstices\.ae$/.test(r.hostname)) ref = r.hostname.replace(/^www\./, ''); } catch {}
   let last = '';
   const send = () => {
     const page = location.pathname.replace(/index\.html$/, '') + (location.hash && /^#[a-z-]+$/.test(location.hash) ? location.hash : '');

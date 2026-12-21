@@ -3,13 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script type="importmap" data-keep>{"imports":{"three":"/js/vendor/three.module.min.js"}}</script>
+<script src="/js/nav.js?v=202612210520" data-keep></script>
+<script type="module" src="/js/music.js?v=202612210520" data-keep></script>
 <meta name="color-scheme" content="dark only">
 <title>Interstices</title>
 <meta name="description" content="Apps by Faisal Mubarak: Shared Countdowns, Actin and 3D Ortho.">
 <meta name="theme-color" content="#0b0907">
 <meta property="og:title" content="Interstices">
 <meta property="og:description" content="Apps by Faisal Mubarak: Shared Countdowns, Actin and 3D Ortho.">
-<meta property="og:image" content="https://interstices.ae/img/og.png?v=202612202243">
+<meta property="og:image" content="https://interstices.ae/img/og.png?v=202612210520">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A watch escapement above the name Interstices">
@@ -36,7 +39,7 @@ a:focus-visible{outline:2px solid var(--hi);outline-offset:4px}
 .leaf{background:linear-gradient(180deg,var(--hi) 0,var(--gold) 50%,#a9853f 75%,var(--hi) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="css/motion.css?v=202612202243">
+<link rel="stylesheet" href="css/motion.css?v=202612210520">
 </head>
 <body>
 
@@ -222,8 +225,8 @@ footer svg{display:block;width:min(320px,60vw);height:20px;margin:0 auto 18px}
 <div class="w">
 <footer><svg viewBox="0 0 400 24" aria-hidden="true"><use href="#rule"/></svg>© 2026 Faisal Mubarak &nbsp; interstices.ae<span class="credit">Music: 78 rpm records from 1927 to 1943. <span class="now">Up next: Love Me or Leave Me, Ruth Etting, New York, 1928.</span></span></footer>
 </div>
-<link rel="stylesheet" href="css/watch.css?v=202612202243">
-<script src="js/motion.js?v=202612202243" defer></script>
+<link rel="stylesheet" href="css/watch.css?v=202612210520">
+<script src="js/motion.js?v=202612210520" defer></script>
 <style>
 /* ---- watch movement: shared parts ---- */
 .watch{position:absolute;inset:0;z-index:-1;pointer-events:none}
@@ -475,7 +478,6 @@ html.playing .deck .d-lever{transform:rotate(-22deg)}
 @media (max-width:600px){.dots{display:none}.vis>svg,.vis>.watch svg{max-height:46vh}}
 @media (prefers-reduced-motion:reduce){.journey{height:auto}.stage{position:relative;height:auto}.scene{position:relative;opacity:1;visibility:visible;min-height:80svh}.b-lat,.b-canal{opacity:1}.b-out,.b-in{stroke-dashoffset:0}.dots{display:none}}
 </style>
-<audio id="bgm" src="music/love-me-or-leave-me-1928.mp3" preload="none"></audio>
 <script>
 (()=>{const h=document.documentElement,views=[...document.querySelectorAll('.view')],links=[...document.querySelectorAll('.top nav a')];
 function route(){const k=location.hash.slice(1)||'home',v=views.find(x=>x.dataset.view===k)||views[0];
@@ -485,31 +487,7 @@ function route(){const k=location.hash.slice(1)||'home',v=views.find(x=>x.datase
   if(changed){scrollTo(0,0);v.classList.remove('enter');void v.offsetWidth;v.classList.add('enter');dispatchEvent(new Event('scroll'))}}
 addEventListener('hashchange',route);route();
 document.querySelector('.home').addEventListener('click',e=>{e.preventDefault();history.pushState(null,'',location.pathname);route()});
-/* music: off until the visitor asks; a playlist of 78s, one after another, keeps playing across views */
-const a=document.getElementById('bgm'),b=document.querySelector('.music');a.volume=0;
-let fade;function ramp(to,done){clearInterval(fade);fade=setInterval(()=>{const d=to-a.volume;if(Math.abs(d)<.02){a.volume=to;clearInterval(fade);done&&done()}else a.volume=Math.max(0,Math.min(1,a.volume+Math.sign(d)*.02))},40)}
-b.addEventListener('click',()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Pause music':'Play music');b.title=on?'Pause music':'Play music';
-  if(on){a.play().then(()=>ramp(.45)).catch(()=>{b.setAttribute('aria-pressed','false');sync()})}else ramp(0,()=>a.pause());sync()});
-const T=[
- ['love-me-or-leave-me-1928','Love Me or Leave Me',1928,'Ruth Etting, New York'],
- ['nuages-1940','Nuages',1940,'Django Reinhardt and the Quintette du Hot Club de France, Paris'],
- ['my-blue-heaven-1927','My Blue Heaven',1927,'Gene Austin, New York'],
- ['jitterbug-waltz-1942','Jitterbug Waltz',1942,'Fats Waller at the organ with his Rhythm and Orchestra, New York'],
- ['belleville-1942','Belleville',1942,'Django Reinhardt and the Quintette du Hot Club de France, Paris'],
- ['makin-whoopee-1928',"Makin\u2019 Whoopee",1928,'Ben Bernie and his Hotel Roosevelt Orchestra, sung by Scrappy Lambert, New York'],
- ['vipers-drag-1934',"Viper\u2019s Drag",1934,'Fats Waller, solo piano, New York'],
- ['manoir-de-mes-reves-1943','Manoir de mes r\u00eaves',1943,'Django Reinhardt and the Quintette du Hot Club de France, Paris'],
- ['moonlight-serenade-1939','Moonlight Serenade',1939,'Glenn Miller and his Orchestra, New York'],
- ['swing-42-1941','Swing 42',1941,'Django Reinhardt and the Quintette du Hot Club de France, Paris'],
- ['handful-of-keys-1929','Handful of Keys',1929,'Fats Waller, solo piano, New York']];
-let ti=0;const hrs=[...document.querySelectorAll('.hear')],now=document.querySelector('.credit .now');
-a.addEventListener('ended',()=>go());
-function sync(){const t=T[ti],on=b.getAttribute('aria-pressed')==='true';
-  if(now)now.textContent=(on?'Now playing ':'Up next: ')+t[1]+', '+t[3]+', '+t[2]+'.';
-  document.querySelectorAll('.skip').forEach(k=>k.hidden=!on);
-  document.documentElement.classList.toggle('playing',on);window.deckSync&&deckSync(on,false);window.deckLabel&&deckLabel(t);
-  hrs.forEach(h=>{h.setAttribute('aria-pressed',on);h.querySelector('.ht').textContent=t[1];h.querySelector('.hy').textContent=t[2];h.setAttribute('aria-label',(on?'Pause ':'Play ')+t[1]+', '+t[2])})}
-hrs.forEach(h=>h.addEventListener('click',()=>b.click()));
+/* the music itself lives in js/music.js, so it keeps playing from page to page */
 /* the gramophone in the swing scene. Researched behaviour: on a gramophone the arm swivels on its pivot, so the needle
    travels in an arc; the record's spiral groove carries it from the outer edge towards the label over the ~3 minutes of a
    ten-inch side; the platter runs at 78 rpm on a spring motor. Here the arm lifts, swings to the lead-in, lowers, then
@@ -524,7 +502,7 @@ hrs.forEach(h=>h.addEventListener('click',()=>b.click()));
  let th=REST,lift=0,rot=0,w=0,want=false,q=[],down=false,vis=false,raf=0,last=0;
  const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
  const tw=(k,to,d)=>q.push({k,to,d,t:0,from:null});
- const prog=()=>{const d=isFinite(a.duration)&&a.duration>0?a.duration:180;return Math.min(1,(a.currentTime||0)/d)};
+ const prog=()=>{const a=window.__music&&window.__music.audio;if(!a)return 0;const d=isFinite(a.duration)&&a.duration>0?a.duration:180;return Math.min(1,(a.currentTime||0)/d)};
  const target=()=>thFor(R_IN-(R_IN-R_OUT)*prog());
  function cue(){q=[];down=false;if(lift<1)tw('lift',1,.35);tw('th',thFor(R_IN),.95);tw('lift',0,.45);q.push({k:'down'})}
  function park(){q=[];down=false;if(lift<1)tw('lift',1,.3);tw('th',REST,1.05);tw('lift',0,.35)}
@@ -547,8 +525,6 @@ hrs.forEach(h=>h.addEventListener('click',()=>b.click()));
  requestAnimationFrame(frame);
 }}
 
-function go(){ti=(ti+1)%T.length;a.src='music/'+T[ti][0]+'.mp3';a.play().catch(()=>{});sync();window.deckSync&&deckSync(true,true)}
-document.querySelectorAll('.skip').forEach(k=>k.addEventListener('click',()=>{clearInterval(fade);a.volume=0;go();ramp(.45)}));
 })();
 </script><script>
 (()=>{const j=document.querySelector('.journey');if(!j)return;const st=j.querySelector('.stage'),sc=[...j.querySelectorAll('.scene')],dots=[...j.querySelectorAll('.dots i')],
@@ -585,18 +561,17 @@ addEventListener('scroll',()=>{raf||(raf=requestAnimationFrame(f))},{passive:tru
 .of-item p{margin:0;color:var(--muted);line-height:1.55}
 @media (max-width:860px){.ortho-feature{grid-template-columns:1fr}.ortho3d{height:min(78vw,380px)}}
 </style>
-<script type="importmap">{"imports":{"three":"./js/vendor/three.module.min.js"}}</script>
-<script type="module" src="js/ortho3d.js?v=202612202243"></script>
+<script type="module" src="js/ortho3d.js?v=202612210520"></script>
 <style>
 /* the escapement above the name, in 3D */
 .w7 svg>g[transform^="translate(-20 -330)"]{display:none}
 .hero{padding-top:clamp(18px,2.6vw,40px)}
 .hero3d{width:min(760px,94vw);height:clamp(240px,40vh,400px);margin:0 auto clamp(4px,1.2vw,14px);cursor:grab}
 .hero3d:active{cursor:grabbing}.hero3d canvas{display:block;width:100%;height:100%;position:relative;z-index:1}
-.hero3d{position:relative}.hero3d::before{content:"";position:absolute;inset:0;background:url(img/escapement-still.webp?v=202612202243) center/auto 100% no-repeat;transition:opacity .6s;pointer-events:none}.hero3d.live::before{opacity:0}
+.hero3d{position:relative}.hero3d::before{content:"";position:absolute;inset:0;background:url(img/escapement-still.webp?v=202612210520) center/auto 100% no-repeat;transition:opacity .6s;pointer-events:none}.hero3d.live::before{opacity:0}
 </style>
-<script type="module" src="js/hero3d.js?v=202612202243"></script>
-<script type="module" src="js/escape2d.js?v=202612202243"></script>
-<script src="/js/count.js?v=202612202243" defer></script>
+<script type="module" src="js/hero3d.js?v=202612210520"></script>
+<script type="module" src="js/escape2d.js?v=202612210520"></script>
+<script src="/js/count.js?v=202612210520" defer></script>
 </body>
 </html>
