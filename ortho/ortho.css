@@ -65,3 +65,7 @@ footer a{color:var(--muted);text-decoration:none}
 .fig2 .fig-t{margin:0 0 0 12px;font-size:15px;color:var(--gold)}
 .fig2 figcaption{grid-column:1/-1}
 @media(max-width:720px){.fig2{grid-template-columns:1fr}}
+.fig2.three{grid-template-columns:repeat(3,1fr)}
+.fig2.three>div{padding:8px 4px 4px}
+@media(max-width:720px){.fig2.three{grid-template-columns:1fr}}
+.prose .fig2.wide{width:min(1020px,calc(100vw - 2 * clamp(18px,5vw,40px)))}
