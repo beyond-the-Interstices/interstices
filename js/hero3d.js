@@ -1,7 +1,7 @@
 // 3D at the top of the home page: the watch escapement, ticking, that you can turn.
 import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
-import { escapement, state, SPRING } from './escapement.js?v=202612271530';
+import { escapement, state, SPRING } from './escapement.js?v=202612271630';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || '#0e0f11';
@@ -85,21 +85,13 @@ function inlay(x0, y0, w, h, px, draw) {
 }
 const trace = (g, pts) => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); };
 const edge = (g, pts, line, dark) => { g.save(); trace(g, pts); g.clip(); trace(g, pts); g.strokeStyle = dark; g.lineWidth = 7.4; g.stroke(); g.strokeStyle = line; g.lineWidth = 5; g.stroke(); g.strokeStyle = dark; g.lineWidth = 3.9; g.stroke(); g.restore(); };
-// what the porthole looks out on: deep green water, shafts of light, a sunken skyline of stepped towers, bubbles
+// what the porthole looks out on: deep green water, shafts of light, bubbles
 const SEA = `varying vec2 vP;uniform float uT;
-float h(float n){return fract(sin(n*91.7)*4375.5);}float h2(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*4375.5);}
+float h(float n){return fract(sin(n*91.7)*4375.5);}
 float nz(float x){float i=floor(x),f=fract(x);return mix(h(i),h(i+1.),f*f*(3.-2.*f));}
-vec4 city(vec2 p,float n,float seed,float base){float x=p.x*n,i=floor(x),f=abs(fract(x)-.5)*2.,H=.22+.62*h(i+seed)*(1.-.35*abs(p.x)),y=(p.y-base)/H;
- float w=y<.52?.86:y<.72?.64:y<.86?.42:y<.95?.22:.06,a=step(f,w)*step(y,1.06);
- vec2 g=vec2(x*9.,(p.y-base)*n*7.5),c=fract(g)-.5;float lit=step(.66,h2(floor(g)+seed))*step(abs(c.x),.26)*step(abs(c.y),.3)*step(f,w-.1)*step(y,.9);
- return vec4(a,lit,y,h2(floor(g)*1.7));}
 void main(){vec2 p=vP;float r=length(p);
  vec3 c=mix(vec3(.010,.085,.090),vec3(.035,.27,.255),smoothstep(-.9,1.,p.y));
  float an=(p.x-.25)/(1.75-p.y);float sh=nz(an*9.+uT*.07)*.6+nz(an*23.-uT*.11)*.4;c+=vec3(.10,.36,.32)*pow(sh,3.)*smoothstep(-1.,1.,p.y)*1.1;
- vec4 A=city(p,5.,3.,-.75),B=city(p+vec2(.07,0.),3.2,11.,-.98);
- c=mix(c,vec3(.010,.115,.118)*(.75+.35*A.z),A.x*.85);c+=vec3(1.,.62,.24)*A.y*A.x*.62*(.6+.4*A.w);
- c=mix(c,vec3(.002,.030,.034),B.x*.96);c+=vec3(1.,.58,.2)*B.y*B.x*.95*(.75+.25*sin(uT*.8+B.w*40.));
- c+=vec3(.5,.27,.08)*exp(-pow((p.y+.95)*1.9,2.))*.55;
  for(int i=0;i<9;i++){float k=float(i),s=.008+.016*h(k+2.),y=fract(h(k)+uT*(.018+.02*h(k+5.)))*2.4-1.2;vec2 b=vec2(h(k+9.)*1.7-.85+.03*sin(uT*.9+k*2.+y*6.),y);float d=length(p-b);c+=vec3(.35,.75,.7)*(smoothstep(.006,.0,abs(d-s))*.5+smoothstep(s*.5,0.,length(p-b-s*.35))*.5);}
  c*=1.-.6*smoothstep(.65,1.,r);c+=vec3(.25,.5,.47)*pow(max(0.,1.-abs(length(p-vec2(.1,-.12))-.98)*14.),2.)*smoothstep(.1,1.,p.y-p.x)*.5;
  gl_FragColor=vec4(c,1.);}`;
@@ -215,7 +207,7 @@ function buildEscapement(opts = {}) {
   [[0, 0], E.F, E.B].forEach(([x, y]) => jewel(x, y, -10.3, .92));
   screw(-30, 34, -10.3, 3.5, .7);
 
-  // the porthole behind it all: a stepped brass ring, riveted, with the drowned city beyond the glass
+  // the porthole behind it all: a stepped brass ring, riveted, with deep water beyond the glass
   const port = new THREE.Group(); port.position.set(Bx + 2, By + 13, -19); mech.add(port);
   add(port, turned([[88.5, -4], [88.5, .6], [87.4, 1.6], [83.2, 1.6], [82.6, 3], [80, 3], [78, 1.2], [78, -4]], .5, 160, true), gold);
   add(port, turned([[82.4, 2.6], [82.4, 3.6], [81, 3.6], [81, 2.6]], .3, 160, true), pale);
