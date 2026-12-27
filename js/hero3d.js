@@ -78,6 +78,7 @@ void main(){vec3 v=normalize(d);
  c+=vec3(.62,.76,1.)*2.2*panel(v,vec3(1.,.05,.35),vec3(0.,1.,0.),vec2(.2,.8),.1);
  c+=vec3(1.,.70,.42)*1.8*panel(v,vec3(.1,-.8,.6),vec3(0.,0.,1.),vec2(1.2,.35),.3);
  c+=vec3(1.,.95,.88)*1.2*panel(v,vec3(0.,.1,1.),vec3(0.,1.,0.),vec2(.7,.07),.06);
+ c+=vec3(.62,.70,.86)*1.5*smoothstep(.15,.95,-v.z)*(.45+.55*smoothstep(-.7,.7,v.x+v.y)); // and a soft one behind, for when the watch is turned over
  gl_FragColor=vec4(c,1.);}` });
   const s = new THREE.Scene(), g = new THREE.SphereGeometry(10, 48, 32); s.add(new THREE.Mesh(g, m));
   const p = new THREE.PMREMGenerator(renderer), t = p.fromScene(s, .012).texture; g.dispose(); m.dispose(); p.dispose(); return t;
