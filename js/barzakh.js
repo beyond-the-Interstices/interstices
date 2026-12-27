@@ -67,12 +67,16 @@ void main(){
 const VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-function start(cv) {
+async function start(cv) {
   const gl = cv.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: false });
   if (!gl) throw new Error('no WebGL');
-  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
-  const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
-  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
+  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
+  const pr = gl.createProgram(), fs = sh(gl.FRAGMENT_SHADER, FS); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, fs); gl.linkProgram(pr);
+  // the water takes a second or two to prepare: let the browser do it on the side, with the still showing, instead of freezing the page
+  const par = gl.getExtension('KHR_parallel_shader_compile');
+  while (par && !gl.isContextLost() && !gl.getProgramParameter(pr, par.COMPLETION_STATUS_KHR)) await new Promise(r => setTimeout(r, 40));
+  if (!cv.isConnected) return;
+  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getShaderInfoLog(fs) || gl.getProgramInfoLog(pr) || 'lost');
   gl.useProgram(pr);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
@@ -80,7 +84,7 @@ function start(cv) {
   cv.bzC ??= 1; cv.bzL ??= 1;
   const size = () => { const r = Math.min(devicePixelRatio || 1, 1.5), w = Math.round(cv.clientWidth * r), h = Math.round(cv.clientHeight * r); if (w && (cv.width !== w || cv.height !== h)) { cv.width = w; cv.height = h; } gl.viewport(0, 0, cv.width, cv.height); };
   const draw = t => { size(); gl.uniform2f(uR, cv.width, cv.height); gl.uniform1f(uT, t); gl.uniform1f(uC, cv.bzC); gl.uniform1f(uL, cv.bzL); gl.drawArrays(gl.TRIANGLES, 0, 3); };
-  draw(4);
+  cv.closest('.bz-wrap')?.classList.remove('nogl'); draw(4);
   if (reduce) { new ResizeObserver(() => draw(4)).observe(cv); return; }       // one still frame, redrawn only on resize
   const sc = cv.closest('.scene'), t0 = performance.now(); let on = false, raf = 0;
   const loop = now => { raf = 0; if (!on || !cv.isConnected) return; if (!sc || sc.style.visibility !== 'hidden') draw(4 + (now - t0) / 1000); raf = requestAnimationFrame(loop); };
@@ -88,5 +92,6 @@ function start(cv) {
   cv.addEventListener('webglcontextlost', () => { on = false; cv.closest('.bz-wrap')?.classList.add('nogl'); });
 }
 document.querySelectorAll('canvas.barzakh').forEach(cv => {
-  try { start(cv); } catch (e) { console.warn('barzakh:', e.message); cv.closest('.bz-wrap')?.classList.add('nogl'); }
+  cv.closest('.bz-wrap')?.classList.add('nogl'); // the still, until the water is ready
+  start(cv).catch(e => console.warn('barzakh:', e.message));
 });
