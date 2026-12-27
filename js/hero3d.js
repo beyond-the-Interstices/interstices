@@ -1,7 +1,7 @@
 // 3D at the top of the home page: the watch escapement, ticking, that you can turn.
 import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
-import { escapement, state, SPRING } from './escapement.js?v=202612271630';
+import { escapement, state, SPRING } from './escapement.js?v=202612271700';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || '#0e0f11';
@@ -85,14 +85,13 @@ function inlay(x0, y0, w, h, px, draw) {
 }
 const trace = (g, pts) => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); };
 const edge = (g, pts, line, dark) => { g.save(); trace(g, pts); g.clip(); trace(g, pts); g.strokeStyle = dark; g.lineWidth = 7.4; g.stroke(); g.strokeStyle = line; g.lineWidth = 5; g.stroke(); g.strokeStyle = dark; g.lineWidth = 3.9; g.stroke(); g.restore(); };
-// what the porthole looks out on: deep green water, shafts of light, bubbles
+// what the porthole looks out on: deep green water, shafts of light
 const SEA = `varying vec2 vP;uniform float uT;
 float h(float n){return fract(sin(n*91.7)*4375.5);}
 float nz(float x){float i=floor(x),f=fract(x);return mix(h(i),h(i+1.),f*f*(3.-2.*f));}
 void main(){vec2 p=vP;float r=length(p);
  vec3 c=mix(vec3(.010,.085,.090),vec3(.035,.27,.255),smoothstep(-.9,1.,p.y));
  float an=(p.x-.25)/(1.75-p.y);float sh=nz(an*9.+uT*.07)*.6+nz(an*23.-uT*.11)*.4;c+=vec3(.10,.36,.32)*pow(sh,3.)*smoothstep(-1.,1.,p.y)*1.1;
- for(int i=0;i<9;i++){float k=float(i),s=.008+.016*h(k+2.),y=fract(h(k)+uT*(.018+.02*h(k+5.)))*2.4-1.2;vec2 b=vec2(h(k+9.)*1.7-.85+.03*sin(uT*.9+k*2.+y*6.),y);float d=length(p-b);c+=vec3(.35,.75,.7)*(smoothstep(.006,.0,abs(d-s))*.5+smoothstep(s*.5,0.,length(p-b-s*.35))*.5);}
  c*=1.-.6*smoothstep(.65,1.,r);c+=vec3(.25,.5,.47)*pow(max(0.,1.-abs(length(p-vec2(.1,-.12))-.98)*14.),2.)*smoothstep(.1,1.,p.y-p.x)*.5;
  gl_FragColor=vec4(c,1.);}`;
 
