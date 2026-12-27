@@ -3,7 +3,7 @@
    only need the markup: .music (the switch in the home header), .hear (a record pill), .skip (next record),
    .credit .now (the footer line). On pages without the header switch a small player appears once music has started.
    Uses window.__raw timers so nav.js never stops them when the page changes. */
-const R = window.__raw || { setInterval, clearInterval, add: EventTarget.prototype.addEventListener };
+const R = window.__raw || { setTimeout, clearTimeout, setInterval, clearInterval, add: EventTarget.prototype.addEventListener };
 const T = [
   ['love-me-or-leave-me-1928', 'Love Me or Leave Me', 1928, 'Ruth Etting, New York'],
   ['nuages-1940', 'Nuages', 1940, 'Django Reinhardt and the Quintette du Hot Club de France, Paris'],
@@ -29,7 +29,7 @@ const NOTE = {
   'moonlight-serenade-1939': ['Glenn Miller\u2019s theme, which opened his broadcasts.', '#2f4a6b', 'Glenn Miller and his Orchestra'],
   'swing-42-1941': ['A quick swing written in Paris in wartime.', '#c8a256', 'Quintette du Hot Club de France'],
   'handful-of-keys-1929': ['A showpiece of Harlem stride piano.', '#1f1f22', 'Fats Waller']};
-let ti = 0, on = false, started = false, fade = 0;
+let ti = 0, on = false, started = false, fade = 0, wait = 0, sw = false;
 const src = i => '/music/' + T[i][0] + '.mp3';
 const a = document.getElementById('bgm') || Object.assign(document.createElement('audio'), { id: 'bgm', preload: 'none' });
 a.setAttribute('data-persist', ''); if (!a.getAttribute('src')) a.src = src(0); a.volume = 0;
@@ -40,20 +40,32 @@ function ramp(to, done) {
   fade = R.setInterval(() => { const d = to - a.volume; if (Math.abs(d) < .02) { a.volume = to; R.clearInterval(fade); done && done(); } else a.volume = Math.max(0, Math.min(1, a.volume + Math.sign(d) * .02)); }, 40);
 }
 function toggle() {
-  on = !on;
+  on = !on; R.clearTimeout(wait);                              // a record change may be waiting for its needle
   if (on) { started = true; a.play().then(() => ramp(.45)).catch(() => { on = false; sync(); }); } else ramp(0, () => a.pause());
   sync();
 }
-function next(newTrack = true) {
-  ti = (ti + 1) % T.length; a.src = src(ti); a.play().catch(() => {}); sync(newTrack);
+// Changing record. If the gramophone is in view it lifts the arm, swaps the record and lowers the needle first, and
+// window.deckLead() says how long that takes, so the sound starts when the needle lands.
+function go(i, play = on) {
+  R.clearInterval(fade); R.clearTimeout(wait); a.volume = 0; sw = true;
+  const lead = play && on && window.deckLead ? window.deckLead() : 0;
+  ti = (i + T.length) % T.length; a.src = src(ti);
+  if (play) { on = true; started = true; }
+  sync(true);
+  if (!play) return;
+  const start = () => a.play().then(() => ramp(.45)).catch(() => { on = false; sync(); });
+  if (lead) wait = R.setTimeout(start, lead); else start();
 }
-function skip() { R.clearInterval(fade); a.volume = 0; next(); ramp(.45); }
-function pick(i) {                                            // put a record on from the shelf
-  if (i === ti && on) return;
-  R.clearInterval(fade); a.volume = 0; ti = i; a.src = src(ti); on = true; started = true;
-  a.play().then(() => ramp(.45)).catch(() => { on = false; sync(); }); sync(true);
+function skip() { go(ti + 1, true); }
+function prev() {                                              // like a CD player: back to the start, or the record before
+  if (a.currentTime > 4) { a.currentTime = 0; return; }
+  go(ti - 1, on);
 }
-a.addEventListener('ended', () => next());
+function pick(i) { if (i === ti && on) return; go(i, true); }  // put a record on from the shelf
+a.addEventListener('ended', () => go(ti + 1, true));
+a.addEventListener('playing', () => { sw = false; });
+// if the phone pauses the sound by itself (a call, another app, headphones out), show it as paused
+a.addEventListener('pause', () => { if (on && !sw && !a.ended && a.volume > .01) { on = false; sync(); } });
 
 const SHELFBTN = '<button type="button" class="shelfbtn" aria-label="The record shelf" title="The record shelf"><svg viewBox="0 0 14 14" width="13" height="13" aria-hidden="true"><circle cx="7" cy="7" r="5.6" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="7" cy="7" r="2.1" fill="currentColor"/></svg></button>';
 // the small player for pages without the header switch
@@ -115,12 +127,35 @@ function sync(newTrack = false) {
   mm.querySelector('.mm-play').setAttribute('aria-label', label); mm.querySelector('.mm-play').setAttribute('aria-pressed', on);
   shelf.querySelectorAll('button[data-i]').forEach(b => b.setAttribute('aria-current', String(+b.dataset.i === ti && on)));
   mm.classList.toggle('on', on); mm.hidden = !started || !!document.querySelector('.top .music');
+  media();
 }
 R.add.call(document, 'click', e => {
   if (e.target.closest && e.target.closest('.shelfbtn')) { shelf.showModal(); shelf.querySelector('[aria-current="true"]')?.scrollIntoView({ block: 'nearest' }); return; }
   const el = e.target.closest && e.target.closest('.music,.hear,.mm-play,.skip,.mm-skip'); if (!el) return;
   if (el.matches('.skip,.mm-skip')) skip(); else toggle();
 });
+// the lock screen and Control Center: title, label, play, pause, next and previous record
+const MS = 'mediaSession' in navigator ? navigator.mediaSession : null;
+let msTrack = -1;
+function pos() { if (!MS || !MS.setPositionState || !isFinite(a.duration) || !a.duration) return; try { MS.setPositionState({ duration: a.duration, playbackRate: 1, position: Math.min(a.currentTime || 0, a.duration) }); } catch (e) {} }
+function media() {
+  if (!MS) return;
+  if (msTrack !== ti && typeof MediaMetadata === 'function') {
+    msTrack = ti; const t = T[ti];
+    MS.metadata = new MediaMetadata({ title: t[1], artist: NOTE[t[0]][2], album: t[2] + ', from the Interstices record shelf', artwork: [{ src: '/img/records/' + t[0] + '.jpg', sizes: '512x512', type: 'image/jpeg' }] });
+  }
+  MS.playbackState = on ? 'playing' : started ? 'paused' : 'none';
+}
+if (MS) {
+  const h = (k, f) => { try { MS.setActionHandler(k, f); } catch (e) {} };
+  h('play', () => { if (!on) toggle(); });
+  h('pause', () => { if (on) toggle(); });
+  h('stop', () => { if (on) toggle(); });
+  h('nexttrack', () => go(ti + 1, true));
+  h('previoustrack', () => prev());
+  h('seekto', d => { if (d.seekTime != null) { a.currentTime = d.seekTime; pos(); } });
+  a.addEventListener('loadedmetadata', pos); a.addEventListener('seeked', pos);
+}
 R.add.call(document, 'page:load', () => sync());
 window.__music = { audio: a, sync: () => sync(), tracks: T, get index() { return ti; }, get on() { return on; } };
 sync();
