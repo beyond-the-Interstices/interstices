@@ -1,7 +1,7 @@
 // 3D at the top of the home page: the watch escapement, ticking, that you can turn.
 import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
-import { escapement, state, SPRING } from './escapement.js?v=202612271700';
+import { escapement, state, SPRING } from './escapement.js?v=202612272100';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || '#0e0f11';
@@ -50,29 +50,30 @@ function turned(pts, r = .3, seg = 48, closed = false) {
   return new THREE.LatheGeometry(o, seg).rotateX(Math.PI / 2);
 }
 // ---------- drowned Art Deco: aged brass under the sea ----------
-const uT = { value: 0 }; // one clock for the light on the metal and the water behind the glass
+const uT = { value: 0 }; // the clock for the water behind the glass
 const NOISE = `float h3(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
 `;
-// age: how much green patina settles on the faces (the edges stay rubbed bright); every aged metal also catches the
-// slow web of light that comes down through moving water
-function aged(mat, age) {
+// no part may flash white: bright reflections are held back below a ceiling and keep the metal's own colour
+const calm = (s, top) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `{float m=max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b)),k=${(top * .55).toFixed(3)};if(m>k)outgoingLight*=(k+${(top * .45).toFixed(3)}*(1.-exp(-(m-k)/${(top * .45).toFixed(3)})))/m;}
+#include <opaque_fragment>`); };
+const soft = (mat, top = .8) => { mat.onBeforeCompile = s => calm(s, top); mat.customProgramCacheKey = () => 'soft' + top; return mat; };
+// age: how much the metal has darkened and greened with time, in broad, quiet clouds; the edges stay rubbed bright
+function aged(mat, age, top = 1.5) {
   mat.onBeforeCompile = s => {
-    s.uniforms.uT = uT; s.uniforms.uAge = { value: age };
-    s.vertexShader = 'varying vec3 vO,vW;varying float vCap;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvO=position;vCap=abs(normal.z);vW=(modelMatrix*vec4(position,1.)).xyz;');
-    s.fragmentShader = 'varying vec3 vO,vW;varying float vCap;uniform float uT,uAge;float gPat;\n' + NOISE + s.fragmentShader
+    s.uniforms.uAge = { value: age };
+    s.vertexShader = 'varying vec3 vO;varying float vCap;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvO=position;vCap=abs(normal.z);');
+    s.fragmentShader = 'varying vec3 vO;varying float vCap;uniform float uAge;float gPat;\n' + NOISE + s.fragmentShader
       .replace('#include <color_fragment>', `#include <color_fragment>
-float g1=n3(vO*.13+3.)*.6+n3(vO*.42)*.28+n3(vO*1.5)*.12,g2=n3(vO*vec3(.8,.8,.3)+9.);
-gPat=uAge*smoothstep(.50,.72,g1)*mix(.35,1.,smoothstep(.7,.98,vCap));
-diffuseColor.rgb*=mix(1.,.62+.5*g2,min(1.,uAge*1.4));
-diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.022,.105,.090),vec3(.075,.250,.205),g2),gPat);`)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=clamp(mix(roughnessFactor+uAge*.16*g2,.82,gPat),.05,1.);')
-      .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor=mix(metalnessFactor,.2,gPat);')
-      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-{vec2 q=vW.xy*.075;float t=uT*.55;for(int i=0;i<3;i++)q+=vec2(sin(q.y*1.5+t+float(i)),cos(q.x*1.3-t*.8+float(i)*2.))*.55;
-float w=pow(1.-abs(sin(q.x+q.y*.6))*.9,5.)+pow(1.-abs(sin(q.y*1.1-q.x*.4))*.9,5.);
-totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.95,.70)*w*.16;}`);
+float g1=n3(vO*.07+3.)*.7+n3(vO*.19+7.)*.3,g2=n3(vO*.33+9.);
+gPat=uAge*smoothstep(.46,.86,g1)*mix(.3,1.,smoothstep(.6,.98,vCap));
+diffuseColor.rgb*=1.-uAge*.42*(1.-g2);
+diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.040,.150,.128),gPat);`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=clamp(mix(roughnessFactor+uAge*.1*g2,.6,gPat),.05,1.);')
+      .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor=mix(metalnessFactor,.45,gPat);');
+    calm(s, top);
   };
+  mat.customProgramCacheKey = () => 'aged' + top;
   return mat;
 }
 // an inlaid face: brass lines let into sea-green enamel, drawn over the outline's own coordinates
@@ -85,14 +86,14 @@ function inlay(x0, y0, w, h, px, draw) {
 }
 const trace = (g, pts) => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); };
 const edge = (g, pts, line, dark) => { g.save(); trace(g, pts); g.clip(); trace(g, pts); g.strokeStyle = dark; g.lineWidth = 7.4; g.stroke(); g.strokeStyle = line; g.lineWidth = 5; g.stroke(); g.strokeStyle = dark; g.lineWidth = 3.9; g.stroke(); g.restore(); };
-// what the porthole looks out on: deep green water, shafts of light
+// what the porthole looks out on: deep green water, lit from high up, stirring very slowly
 const SEA = `varying vec2 vP;uniform float uT;
-float h(float n){return fract(sin(n*91.7)*4375.5);}
-float nz(float x){float i=floor(x),f=fract(x);return mix(h(i),h(i+1.),f*f*(3.-2.*f));}
-void main(){vec2 p=vP;float r=length(p);
- vec3 c=mix(vec3(.010,.085,.090),vec3(.035,.27,.255),smoothstep(-.9,1.,p.y));
- float an=(p.x-.25)/(1.75-p.y);float sh=nz(an*9.+uT*.07)*.6+nz(an*23.-uT*.11)*.4;c+=vec3(.10,.36,.32)*pow(sh,3.)*smoothstep(-1.,1.,p.y)*1.1;
- c*=1.-.6*smoothstep(.65,1.,r);c+=vec3(.25,.5,.47)*pow(max(0.,1.-abs(length(p-vec2(.1,-.12))-.98)*14.),2.)*smoothstep(.1,1.,p.y-p.x)*.5;
+${NOISE}void main(){vec2 p=vP;float r=length(p);
+ float d=smoothstep(2.15,0.,length(p-vec2(.08,.55)));d=d*d*(3.-2.*d);
+ d*=.86+.28*n3(vec3(p*1.5+vec2(0.,uT*.03),uT*.05));
+ vec3 c=mix(vec3(.008,.085,.092),vec3(.040,.330,.312),d);
+ c*=1.-.62*smoothstep(.45,.92,r);
+ c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.99,78.23)))*43758.5)-.5)*.008; // a trace of grain, so the dark never shows bands
  gl_FragColor=vec4(c,1.);}`;
 
 // the light: a dark studio with a large soft panel overhead, two strips, and a warm glow low down
@@ -103,14 +104,14 @@ function studio(renderer) {
     fragmentShader: `varying vec3 d;
 float panel(vec3 v,vec3 c,vec3 up,vec2 s,float f){c=normalize(c);vec3 r=normalize(cross(up,c)),u=cross(c,r);float k=dot(v,c);if(k<=.02)return 0.;vec2 p=abs(vec2(dot(v,r),dot(v,u))/k);return (1.-smoothstep(s.x-f,s.x+f,p.x))*(1.-smoothstep(s.y-f,s.y+f,p.y));}
 void main(){vec3 v=normalize(d);
- vec3 c=mix(vec3(.050,.034,.022),vec3(.060,.105,.100),smoothstep(-.4,.9,v.y));
- c+=vec3(1.,.84,.60)*5.0*panel(v,vec3(-.52,.80,.52),vec3(0.,0.,1.),vec2(.30,.60),.16); // a warm lamp overhead
- c+=vec3(.45,.95,.86)*2.3*panel(v,vec3(.62,.74,.42),vec3(0.,0.,1.),vec2(.14,.80),.07); // the sea, through a tall window
- c+=vec3(1.,.60,.24)*3.4*panel(v,vec3(-1.,.12,.5),vec3(0.,1.,0.),vec2(.16,.9),.07);
- c+=vec3(.22,.80,.76)*2.2*panel(v,vec3(1.,.05,.35),vec3(0.,1.,0.),vec2(.2,.8),.1);
- c+=vec3(1.,.50,.18)*2.0*panel(v,vec3(.1,-.8,.6),vec3(0.,0.,1.),vec2(1.2,.35),.3);
- c+=vec3(.7,1.,.92)*.8*panel(v,vec3(0.,.1,1.),vec3(0.,1.,0.),vec2(.7,.07),.06);
- c+=vec3(.42,.80,.76)*1.5*smoothstep(.15,.95,-v.z)*(.45+.55*smoothstep(-.7,.7,v.x+v.y)); // and a soft one behind, for when the watch is turned over
+ vec3 c=mix(vec3(.034,.020,.012),vec3(.070,.066,.050),smoothstep(-.4,.9,v.y));
+ c+=vec3(1.,.70,.38)*5.4*panel(v,vec3(-.52,.80,.52),vec3(0.,0.,1.),vec2(.34,.66),.30); // a warm lamp overhead
+ c+=vec3(.30,.58,.50)*.9*panel(v,vec3(.62,.74,.42),vec3(0.,0.,1.),vec2(.16,.80),.16); // the sea, through a tall window
+ c+=vec3(1.,.60,.26)*3.6*panel(v,vec3(-1.,.12,.5),vec3(0.,1.,0.),vec2(.18,.9),.16);
+ c+=vec3(.16,.60,.56)*1.3*panel(v,vec3(1.,.05,.35),vec3(0.,1.,0.),vec2(.2,.8),.18);
+ c+=vec3(1.,.56,.24)*1.1*panel(v,vec3(.1,-.8,.6),vec3(0.,0.,1.),vec2(1.2,.35),.34);
+ c+=vec3(1.,.72,.42)*.16*smoothstep(.2,1.,v.z); // a low, even fill from the front
+ c+=vec3(.42,.80,.76)*.9*smoothstep(.15,.95,-v.z)*(.45+.55*smoothstep(-.7,.7,v.x+v.y)); // and a soft one behind, for when the watch is turned over
  gl_FragColor=vec4(c,1.);}` });
   const s = new THREE.Scene(), g = new THREE.SphereGeometry(10, 48, 32); s.add(new THREE.Mesh(g, m));
   const p = new THREE.PMREMGenerator(renderer), t = p.fromScene(s, .012).texture; g.dispose(); m.dispose(); p.dispose(); return t;
@@ -119,9 +120,10 @@ void main(){vec3 v=normalize(d);
 function buildEscapement(opts = {}) {
   const E = escapement, root = new THREE.Group(), mech = new THREE.Group(); root.add(mech);
   const metal = (color, roughness, more) => new THREE.MeshStandardMaterial({ color, metalness: 1, roughness, ...more });
-  const gold = aged(metal(0xc4752f, .22), .8), pale = aged(metal(0xe0a452, .19), .3), steel = aged(metal(0xb9bab2, .2), .3), dark = metal(0x08090b, .5);
-  const blue = metal(0x1f7f86, .22), coil = metal(0x2aa7a2, .24, { emissive: 0x0b6f6a, emissiveIntensity: .75 }); // the spring glows faintly, like a lit filament
-  const ruby = new THREE.MeshPhysicalMaterial({ color: 0xb3062a, emissive: 0x7a0a08, emissiveIntensity: .8, metalness: .55, roughness: .14, clearcoat: 1, clearcoatRoughness: .03, ior: 1.76, envMapIntensity: .6 });
+  const gold = aged(metal(0xc98440, .2), .5), pale = aged(metal(0xe3ab5e, .17), .2), dark = metal(0x08090b, .5);
+  const wheelM = aged(metal(0xd6a262, .24), .3, 1.05), steel = aged(metal(0x4c5d60, .32), .2, .17); // the wheel in honey bronze, the lever and staffs in dark gunmetal
+  const blue = soft(metal(0x1f7f86, .3), .5), coil = soft(metal(0x2aa7a2, .32, { emissive: 0x0b6f6a, emissiveIntensity: .75 }), .6); // the spring glows faintly, like a lit filament
+  const ruby = soft(new THREE.MeshStandardMaterial({ color: 0xa30a2a, emissive: 0x74060f, emissiveIntensity: .75, metalness: .5, roughness: .3, envMapIntensity: .7 }), .62);
   const add = (to, geo, mat, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; to.add(m); return m; };
   // an outline cut from sheet, its edge rounded inwards so the working outline stays exact
   const cut = (shape, depth, r, k, cx, cy) => polish(new THREE.ExtrudeGeometry(shape, { depth: depth - 2 * r, bevelEnabled: r > 0, bevelThickness: r, bevelSize: r, bevelOffset: -r, bevelSegments: 4, curveSegments: 24 }).translate(0, 0, r), k, cx, cy);
@@ -137,7 +139,7 @@ function buildEscapement(opts = {}) {
 
   // escape wheel and its seven-leaf pinion, on one arbour at O
   const esc = new THREE.Group();
-  esc.add(ex(E.wheel, 1.54, steel, .26, -.12, .0075), ex(E.pinion, 6.2, steel, .16, -6.7, .02), rod(1.25, -9, 3.4, steel)); add(esc, turned([[1.2, 1.3], [3.4, 1.3], [3, 2.1], [1.2, 2.1]], .25, 40), pale);
+  esc.add(ex(E.wheel, 1.54, wheelM, .26, -.12, .0075), ex(E.pinion, 6.2, steel, .16, -6.7, .02), rod(1.25, -9, 3.4, steel)); add(esc, turned([[1.2, 1.3], [3.4, 1.3], [3, 2.1], [1.2, 2.1]], .25, 40), pale);
   mech.add(esc);
 
   // pallet fork: pallet arms, lever, slot and horns; ruby stones go down into the wheel's plane; guard pin under the slot
@@ -214,6 +216,12 @@ function buildEscapement(opts = {}) {
   for (let i = 0; i < 32; i++) { const a = (i + .5) * Math.PI / 16; O.position.set(Math.cos(a) * 85.3, Math.sin(a) * 85.3, 1.45); O.updateMatrix(); riv.setMatrixAt(i, O.matrix); } riv.castShadow = riv.receiveShadow = true; port.add(riv);
   port.add(new THREE.Mesh(new THREE.CircleGeometry(79, 96), new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { uT }, vertexShader: 'varying vec2 vP;void main(){vP=position.xy/78.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: SEA })));
 
+  // a minute track around the glass: dark enamel between two fine brass lines, with sixty brass batons, longer at the fives
+  const band = new THREE.Mesh(new THREE.RingGeometry(67.6, 79, 128), soft(new THREE.MeshStandardMaterial({ color: 0x06282b, metalness: .3, roughness: .45, side: THREE.DoubleSide }), .3)); band.position.z = .3; band.receiveShadow = true; port.add(band);
+  [67.6, 77.2].forEach(q => add(port, turned([[q + .35, .2], [q + .35, .9], [q - .35, .9], [q - .35, .2]], .15, 160, true), pale));
+  const track = new THREE.InstancedMesh(polish(new THREE.ExtrudeGeometry(new THREE.Shape([[-.5, -.5], [.5, -.5], [.5, .5], [-.5, .5]].map(q => new THREE.Vector2(...q))), { depth: .5, bevelEnabled: false })), pale, 60);
+  for (let i = 0; i < 60; i++) { const a = i * Math.PI / 30, five = i % 5 === 0, L = five ? 6.4 : 2.6; O.position.set(Math.cos(a) * (75.6 - L / 2), Math.sin(a) * (75.6 - L / 2), .35); O.rotation.set(0, 0, a); O.scale.set(L, five ? 1.15 : .5, 1); O.updateMatrix(); track.setMatrixAt(i, O.matrix); }
+  port.add(track);
   mech.position.set(-PC[0], 0, 0);
   root.rotation.x = -.5; root.rotation.y = .16;
   const g = new THREE.Group(); g.add(root);
@@ -240,10 +248,10 @@ function mount(el) {
   el.appendChild(renderer.domElement);
   const scene = new THREE.Scene();
   scene.environment = studio(renderer);
-  const key = new THREE.DirectionalLight(0xffd9ad, 1.25); key.position.set(-140, 230, 260); scene.add(key);
+  const key = new THREE.DirectionalLight(0xffc88a, 1.5); key.position.set(-140, 230, 260); scene.add(key);
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; key.castShadow = true; key.shadow.mapSize.setScalar(matchMedia('(max-width:600px)').matches ? 1024 : 2048); key.shadow.bias = -.0006; key.shadow.normalBias = .25; key.shadow.radius = 5;
   Object.assign(key.shadow.camera, { left: -125, right: 125, top: 125, bottom: -125, near: 100, far: 650 });
-  const rim = new THREE.DirectionalLight(0xff9a45, 1.4); rim.position.set(-5, 6, -2); scene.add(rim);
+  const rim = new THREE.DirectionalLight(0xff9a45, .9); rim.position.set(-5, 6, -2); scene.add(rim);
   const model = BUILD[kind]({ speed: el.dataset.speed || new URLSearchParams(location.search).get('speed') || 'calm' }); scene.add(model.group);
   const camera = new THREE.PerspectiveCamera(30, 1, 1, 2000);
   const dist = model.radius / Math.sin(THREE.MathUtils.degToRad(15)) * (bg ? .92 : .9);
