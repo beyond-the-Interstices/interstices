@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script type="importmap" data-keep>{"imports":{"three":"/js/vendor/three.module.min.js"}}</script>
-<script src="/js/nav.js?v=202612290625" data-keep></script>
-<script type="module" src="/js/music.js?v=202612290625" data-keep></script>
+<script src="/js/nav.js?v=202612291439" data-keep></script>
+<script type="module" src="/js/music.js?v=202612291439" data-keep></script>
 <meta name="color-scheme" content="dark only">
 <title>Actin</title>
 <meta name="description" content="Actin is a strength coach for iPhone that plans every set: the weight and reps that move you forward, adjusted to how you feel.">
@@ -36,6 +36,12 @@ h1{font:600 clamp(48px,8vw,92px)/1 Cinzel,Georgia,serif;margin:22px 0 0;letter-s
 .shots{display:flex;gap:16px;justify-content:center}
 .shots img{width:min(48%,260px);height:auto;border-radius:18px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
 .shots img:nth-child(2){margin-top:48px}
+/* the next set, live: the last rep is done and the weight goes up (js/living.js) */
+.next{display:grid;grid-template-columns:1.25fr 1fr;gap:clamp(24px,5vw,64px);align-items:center;padding-block:clamp(40px,6vw,72px);border-top:1px solid var(--line)}
+.next .live{border-radius:20px;overflow:hidden;background:radial-gradient(80% 90% at 50% 45%,#18223a,#0d1423);box-shadow:0 0 0 1px var(--line),0 20px 60px rgba(0,0,0,.4)}
+.next .live svg{display:block;width:100%;height:auto}
+.next h2{font:600 clamp(26px,3.4vw,36px)/1.2 Cinzel,Georgia,serif;margin:0 0 12px}
+.next p{margin:0;color:var(--muted);max-width:40ch}
 .feats{display:grid;grid-template-columns:repeat(2,1fr);gap:28px clamp(24px,5vw,64px);padding-block:clamp(48px,7vw,88px);border-top:1px solid var(--line)}
 .feats h2{font:600 20px/1.3 Cinzel,Georgia,serif;margin:0 0 6px}
 .feats p{margin:0;color:var(--muted);max-width:46ch}
@@ -53,7 +59,7 @@ footer a{text-decoration:none;color:var(--muted)}
 }
 @media (max-width:760px){
   .hero{grid-template-columns:1fr}
-  .feats{grid-template-columns:1fr}
+  .feats,.next{grid-template-columns:1fr}
   .shots img:nth-child(2){margin-top:32px}
 }
 </style>
@@ -76,15 +82,19 @@ footer a{text-decoration:none;color:var(--muted)}
   </div>
 </section>
 
-<section class="feats">
+<section class="next rises">
+  <div class="live" data-scene="actin"></div>
   <div><h2>Progress that adapts</h2><p>Hit the top of the range on every set and the weight goes up; otherwise aim for one more rep. Reps left in the tank, a bad day or a break all change the next target.</p></div>
+</section>
+
+<section class="feats rises">
   <div><h2>A programme built for you</h2><p>Days per week, experience, goal, session length and equipment: Actin builds upper/lower, full body, push/pull/legs and more, or you build your own.</p></div>
   <div><h2>How do you feel today?</h2><p>One tap before you start adjusts the session's sets and effort. When you've been tired and lifts dip, it suggests an easier week. Always your call.</p></div>
   <div><h2>Every exercise shown</h2><p>More than 550 exercises with looping videos, written steps and the muscles they work. Rest timer on the Lock Screen and Garmin watch support.</p></div>
   <div><h2>Bring your history</h2><p>Import your workouts from Liftoff, Strong or Hevy. Your past training becomes the starting point for your next targets.</p></div>
 </section>
 
-<section class="data">
+<section class="data rise">
   <h2>Your data stays on your iPhone</h2>
   <p>No account, no ads, no tracking. Everything you log is kept in the app on your phone and is never sent to us. Read the <a href="privacy.html">privacy policy</a>.</p>
 </section>
@@ -97,6 +107,7 @@ footer a{text-decoration:none;color:var(--muted)}
 
 <footer><a href="../index.html">Interstices</a><span>© 2026 Faisal Mubarak</span></footer>
 </div>
-<script src="/js/count.js?v=202612290625" defer></script>
+<script type="module" src="/js/living.js?v=202612291439"></script>
+<script src="/js/count.js?v=202612291439" defer></script>
 </body>
 </html>

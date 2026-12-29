@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script type="importmap" data-keep>{"imports":{"three":"/js/vendor/three.module.min.js"}}</script>
-<script src="/js/nav.js?v=202612290625" data-keep></script>
-<script type="module" src="/js/music.js?v=202612290625" data-keep></script>
+<script src="/js/nav.js?v=202612291439" data-keep></script>
+<script type="module" src="/js/music.js?v=202612291439" data-keep></script>
 <meta name="color-scheme" content="dark only">
 <title>Interstices</title>
-<meta name="description" content="Apps by Faisal Mubarak: Shared Countdowns, Actin and 3D Ortho.">
+<meta name="description" content="Apps by Faisal Mubarak: Shared Countdowns, Actin, 3D Ortho and OphthaRescue.">
 <meta name="theme-color" content="#0b0907">
 <meta property="og:title" content="Interstices">
-<meta property="og:description" content="Apps by Faisal Mubarak: Shared Countdowns, Actin and 3D Ortho.">
-<meta property="og:image" content="https://interstices.ae/img/og.png?v=202612290625">
+<meta property="og:description" content="Apps by Faisal Mubarak: Shared Countdowns, Actin, 3D Ortho and OphthaRescue.">
+<meta property="og:image" content="https://interstices.ae/img/og.png?v=202612291439">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A watch escapement above the name Interstices">
@@ -39,7 +39,7 @@ a:focus-visible{outline:2px solid var(--hi);outline-offset:4px}
 .leaf{background:linear-gradient(180deg,var(--hi) 0,var(--gold) 50%,#a9853f 75%,var(--hi) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="css/motion.css?v=202612290625">
+<link rel="stylesheet" href="css/motion.css?v=202612291439">
 </head>
 <body>
 
@@ -108,15 +108,17 @@ a:focus-visible{outline:2px solid var(--hi);outline-offset:4px}
 <style>
 .apps{padding-block:clamp(16px,3vw,40px) clamp(56px,8vw,104px)}
 .apps h2,.panel h2{font-size:clamp(26px,2.8vw,34px);text-align:center;margin:0 0 clamp(28px,4vw,44px)}
-.screen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;position:relative}
+.screen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;position:relative}
 .leafp{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;border:1px solid var(--line);padding:0 clamp(18px,2.4vw,32px) 32px;background:linear-gradient(90deg,#1a140f,#0d0a08)}
 .leafp:nth-child(2){background:linear-gradient(90deg,#0d0a08,#1c1611)}
 .leafp::after{content:"";position:absolute;inset:6px;border:1px solid rgba(200,162,86,.16);pointer-events:none}
-.band{align-self:stretch;margin:0 calc(-1*clamp(18px,2.4vw,32px));height:118px;background:url(img/eggshell.svg) 0 0/180px;border-bottom:3px solid var(--red);position:relative}
-.leafp:nth-child(2) .band{background-position:70px 40px}.leafp:nth-child(3) .band{background-position:130px 90px}
-.icon{position:relative;margin-top:-56px;width:112px;height:112px;padding:8px;background:var(--lac);border:1px solid var(--gold);outline:1px solid rgba(200,162,86,.35);outline-offset:4px;display:block}
-.icon img{width:100%;height:100%;border-radius:20%;display:block;transition:transform .3s}
-.icon:hover img{transform:scale(1.05)}
+/* each app's own scene fills the top of its card (js/living.js) */
+.scene-app{display:block;align-self:stretch;margin:1px calc(1px - clamp(18px,2.4vw,32px)) 0;aspect-ratio:480/270;overflow:hidden;clip-path:polygon(13px 0,calc(100% - 13px) 0,100% 13px,100% 100%,0 100%,0 13px)}
+.scene-app svg{display:block;width:100%;height:100%;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.scene-app:hover svg{transform:scale(1.035)}
+.scene-app:focus-visible{outline:2px solid var(--c);outline-offset:-6px}
+.s-sc{background:#efe5d5}.s-actin{background:radial-gradient(80% 90% at 50% 45%,#18223a,#0d1423)}.s-ortho{background:radial-gradient(70% 90% at 48% 40%,#2b2c33,#161619)}.s-ophtha{background:#fff}
+.leafp .by{font-size:16px;color:var(--ink);max-width:none}
 .leafp h3{font-size:clamp(18px,1.6vw,22px);letter-spacing:.03em;margin:26px 0 8px;white-space:nowrap}
 .leafp h3 a{text-decoration:none}
 .leafp p{margin:0 0 12px;color:var(--muted);max-width:30ch;font-weight:300}
@@ -124,8 +126,7 @@ a:focus-visible{outline:2px solid var(--hi);outline-offset:4px}
 .links{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:auto}
 .btn{display:inline-flex;align-items:center;min-height:44px;padding:10px 13px 8px;font-size:13px;letter-spacing:.1em;white-space:nowrap;text-transform:uppercase;text-decoration:none;color:var(--hi);border:1px solid var(--gold);background:rgba(200,162,86,.05);transition:background .2s}
 .btn:hover{background:rgba(200,162,86,.16)}
-.hinge{position:absolute;width:12px;height:30px;background:linear-gradient(90deg,#8a6a2c,#f6e3a6,#8a6a2c);border:1px solid #3b2a0d;z-index:2}
-@media (max-width:820px){.screen{grid-template-columns:1fr;gap:24px}.hinge{display:none}.leafp,.leafp:nth-child(2){background:linear-gradient(180deg,#1a140f,#0d0a08)}}
+@media (max-width:820px){.screen{grid-template-columns:1fr;gap:24px}.leafp,.leafp:nth-child(2){background:linear-gradient(180deg,#1a140f,#0d0a08)}}
 </style>
 <div class="view" data-view="apps">
 <div class="w">
@@ -133,22 +134,28 @@ a:focus-visible{outline:2px solid var(--hi);outline-offset:4px}
   <h2 class="sign leaf">The apps</h2>
   <div class="screen">
     <article class="leafp" style="--c:var(--sc)">
-      <a class="icon" href="shared-countdowns/index.html" aria-label="Shared Countdowns"><img src="img/shared-countdowns-icon.png" alt="" width="96" height="96"></a>
+      <a class="scene-app s-sc" href="shared-countdowns/index.html" aria-label="Shared Countdowns" data-scene="sc"></a>
       <h3 class="sign leaf"><a href="shared-countdowns/index.html">Shared Countdowns</a></h3>
       <p>Count down to birthdays, trips and plans with your partner, family or friends, in one shared calendar.</p><div class="state">iPhone and Android</div>
       <div class="links"><a class="btn" href="https://apps.apple.com/app/id6787982559">App Store</a><a class="btn" href="https://play.google.com/store/apps/details?id=com.interstices.sharedcountdowns">Google Play</a></div>
     </article>
     <article class="leafp" style="--c:var(--actin)">
-      <a class="icon" href="actin/index.html" aria-label="Actin"><img src="img/actin-icon.png" alt="" width="96" height="96"></a>
+      <a class="scene-app s-actin" href="actin/index.html" aria-label="Actin" data-scene="actin"></a>
       <h3 class="sign leaf"><a href="actin/index.html">Actin</a></h3>
       <p>A strength coach that plans every set: the weight and reps that move you forward, adjusted to how you feel.</p><div class="state">Coming soon to iPhone</div>
       <div class="links"><a class="btn" href="actin/index.html">About</a><a class="btn" href="actin/support.html">Support</a></div>
     </article>
     <article class="leafp" style="--c:var(--ortho)">
-      <a class="icon" href="3d-ortho/index.html" aria-label="3D Ortho"><img src="img/3d-ortho-icon.svg" alt="" width="96" height="96"></a>
+      <a class="scene-app s-ortho" href="3d-ortho/index.html" aria-label="3D Ortho" data-scene="ortho"></a>
       <h3 class="sign leaf"><a href="3d-ortho/index.html">3D Ortho</a></h3>
       <p>Surgical anatomy you can turn in your hands: orthopaedic procedures, implants and measurements in 3D.</p><div class="state">In development</div>
       <div class="links"><a class="btn" href="3d-ortho/index.html">About</a></div>
+    </article>
+    <article class="leafp" style="--c:var(--ophtha)">
+      <a class="scene-app s-ophtha" href="ophtharescue/index.html" aria-label="OphthaRescue" data-scene="ophtha"></a>
+      <h3 class="sign leaf"><a href="ophtharescue/index.html">OphthaRescue</a></h3>
+      <p>Ophthalmology on call, in one phone: vision tests, targets for children, calculators and an emergency reference.</p><p class="by">Developed by Maitha Alfazari and Faisal Mubarak</p><div class="state">In development</div>
+      <div class="links"><a class="btn" href="ophtharescue/index.html">About</a></div>
     </article>
   </div>
 
@@ -184,7 +191,7 @@ a:focus-visible{outline:2px solid var(--hi);outline-offset:4px}
       <h2 class="sign">The name</h2>
       <p class="def">interstice, noun: a small space between things</p>
       <p>In bone, the interstices are the spaces between the trabeculae, the thin struts that carry the load. It is a word from my day job, and it describes when these apps get made: in the time between surgical training.</p>
-      <p>Each app is built by one person, kept small and looked after. None of them show ads or sell your data.</p>
+      <p>Each app is kept small and looked after. None of them show ads or sell your data.</p>
     </div>
   </div></div>
 </section>
@@ -225,8 +232,8 @@ footer svg{display:block;width:min(320px,60vw);height:20px;margin:0 auto 18px}
 <div class="w">
 <footer><svg viewBox="0 0 400 24" aria-hidden="true"><use href="#rule"/></svg>© 2026 Faisal Mubarak &nbsp; interstices.ae<span class="credit">Music: 78 rpm records from 1927 to 1943. <span class="now">Up next: Love Me or Leave Me, Ruth Etting, New York, 1928.</span></span></footer>
 </div>
-<link rel="stylesheet" href="css/watch.css?v=202612290625">
-<script src="js/motion.js?v=202612290625" defer></script>
+<link rel="stylesheet" href="css/watch.css?v=202612291439">
+<script src="js/motion.js?v=202612291439" defer></script>
 <style>
 /* ---- watch movement: shared parts ---- */
 .watch{position:absolute;inset:0;z-index:-1;pointer-events:none}
@@ -324,8 +331,6 @@ body::before,.glint,.dust{display:none}
 .leafp,.leafp:nth-child(n),.plate,.card,.panel{background:var(--m-line)}
 .leafp::before,.plate::before,.card::before,.panel::before{background:var(--m-face)}
 .leafp::after,.plate::after,.card::after,.panel::after{display:none}
-.icon,.icon:hover{background:transparent;border:1px solid var(--m-line);outline:0;box-shadow:none}
-.icon:hover{transform:translateY(-3px);border-color:var(--m-acc)}
 .btn{color:var(--m-hi);border-color:var(--m-line);background:transparent}
 .btn:hover{background:color-mix(in srgb,var(--m-acc) 12%,transparent);border-color:var(--m-acc)}
 .state{letter-spacing:.1em}
@@ -365,9 +370,6 @@ footer{margin-top:clamp(40px,6vw,80px)}
 footer .credit{display:block;margin-top:10px;font-size:11px;letter-spacing:.08em;text-transform:none;color:color-mix(in srgb,var(--muted) 80%,transparent)}
 footer .credit a{color:inherit}
 
-/* ===== the icon circles take each app's colour ===== */
-.icon,.icon:hover{background:var(--c);border:0;outline:1px solid color-mix(in srgb,var(--c) 50%,transparent);outline-offset:6px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
-.icon:hover{outline-color:var(--c);outline-offset:8px}
 
 /* ===== "Hear it" under the swing line: plays only when tapped, mirrors the Music switch ===== */
 .hrow{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:22px}
@@ -410,11 +412,8 @@ footer .credit a{color:inherit}
 .btn.ghost{border-color:transparent;text-decoration:underline;text-decoration-color:var(--m-line);text-underline-offset:6px}
 .btn.ghost:hover{background:transparent;text-decoration-color:var(--m-acc)}
 
-/* app colours come from each app's own icon: the circle is the icon's background, the ring and status its accent */
-:root{--sc:#cca860;--actin:#d8a86c;--ortho:#ff6b55}
-.icon[href^="shared"]{--disc:#f1e9dc}.icon[href^="actin"]{--disc:#0e1524}.icon[href^="3d-ortho"]{--disc:#1d1e22}
-.icon,.icon:hover{background:var(--disc);border:0;outline:1px solid color-mix(in srgb,var(--c) 70%,transparent);outline-offset:5px;box-shadow:none}
-.icon:hover{outline-color:var(--c);outline-offset:8px}
+/* app colours come from each app's own icon */
+:root{--sc:#cca860;--actin:#d8a86c;--ortho:#ff6b55;--ophtha:#ff7263}
 
 .hero .defline{display:flex;flex-direction:column;align-items:center;gap:4px;max-width:none}
 .defline .w-word{font-family:Limelight,serif;font-size:clamp(22px,2.4vw,30px);letter-spacing:.06em;color:var(--m-hi)}
@@ -478,15 +477,13 @@ html.playing .deck .d-lever{transform:rotate(-22deg)}
 /* final */
 .final .vis{text-align:center;align-self:center}
 .fin-word{margin:0;font-size:clamp(40px,6vw,84px);color:var(--m-word)}
-/* the ending: the sea draws in until it is the space between two letters */
+/* the ending: the sea draws in until it is the space between two letters, then goes, and the letters close over it */
 .fin-word{position:relative;line-height:1.1}
 .fw-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .fw{display:inline-block;white-space:nowrap}
 .fw b{display:inline-block;font-weight:inherit}
-.fw b:first-child{margin-right:-.04em}
-.fw>i{display:inline-block;position:relative;width:.2em;height:0}
-.fw>i::before{content:"";position:absolute;left:.055em;width:.09em;top:-1em;height:1.3em;background:linear-gradient(90deg,#1d8f88 0 42%,#e2bd78 46% 54%,#b8722a 58%);-webkit-mask:linear-gradient(transparent,#000 28% 72%,transparent);mask:linear-gradient(transparent,#000 28% 72%,transparent)}
-.journey.live .fw>i::before{opacity:0}
+.fw>i{display:inline-block;width:0;height:0}
+.journey.live .fw b:first-child{margin-right:-.04em}.journey.live .fw>i{width:.2em}
 .final .intro-cta{margin-top:clamp(34px,5vh,52px)}
 @media (max-width:600px){.dots{display:none}.vis>svg,.vis>.watch svg{max-height:46vh}}
 @media (prefers-reduced-motion:reduce){.journey{height:auto}.stage{position:relative;height:auto}.scene{position:relative;opacity:1;visibility:visible;min-height:80svh}.b-lat,.b-canal{opacity:1}.b-out,.b-in{stroke-dashoffset:0}.dots{display:none}}
@@ -554,7 +551,7 @@ const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),sm=t=>t*t*(3-2*t),N=sc.length,TX
 if(matchMedia('(prefers-reduced-motion: reduce)').matches){sc.forEach(s=>s.classList.add('on'));st.style.setProperty('--draw',1);st.style.setProperty('--lat',1);return}
 /* through the gap: each scene ends by flying into its own interstice (between two struts, two teeth, two grooves, two
    seas) and the next scene comes out of it. GAP is that point, as a fraction of an element's box.
-   The last crossing goes the other way: the sea draws back until it is the space between two letters of the name. */
+   The last crossing goes the other way: the sea draws back until it is the space between two letters of the name, then leaves them to close. */
 const GAP=[['.bone-big',TX/1200,TY/520],['.scene-watch svg',.064,.5],['.deck',.224,.561],['.barzakh',.5,.5]];
 const vis=sc.map(s=>s.querySelector('.vis')),cap=sc.map(s=>s.querySelector('.cap'));let geo=null;
 const L=sc.findIndex(s=>s.classList.contains('final')),fw=j.querySelector('.fw'),half=[...fw.querySelectorAll('b')],seam=fw.querySelector('i'),wrap=j.querySelector('.bz-wrap'),tail=['.intro-cta'].map(q=>sc[L].querySelector(q)),FROM=L-.26,TO=L+.34;
@@ -565,8 +562,9 @@ function word(){half.forEach(b=>b.style.transform='');const g=seam.getBoundingCl
 /* q: 0 the open seas, 1 the finished name. Everything shrinks by equal steps, like a camera drawing back. */
 function ending(x){const E=geo.end,q=sm(cl((x-FROM)/(TO-FROM))),thin=E.gap*.5,k=Math.pow(E.cap*1.75/E.h,q),w=E.w*Math.pow(thin/E.w,q),fr=Math.min(1,w/(E.w*k)),S=Math.pow(E.h*.72/E.cap,1-q),pad=(E.gap-thin)/2*S;
  const s=vis[L-1].style;s.transformOrigin=`${E.ox}px ${E.oy}px`;s.transform=`translate(${E.dx*q}px,${E.dy*q}px) scale(${k})`;wrap.style.clipPath=q>0?`inset(0 ${50*(1-fr)}%)`:'';if(bz)bz.bzS=fr;
- half.forEach((b,i)=>{const d=i?1:-1;b.style.transform=`translate(${-E.dx*(1-q)+d*(w/2+pad-E.gap/2)}px,${-E.dy*(1-q)}px) scale(${S})`;b.style.opacity=cl((q-.06)/.22)});
- tail.forEach((e,i)=>{const a=sm(cl((x-TO+.04-i*.09)/.14));e.style.opacity=a;e.style.visibility=a>.01?'':'hidden'});
+ const gone=sm(cl((x-TO)/.13)),shut=sm(cl((x-TO-.05)/.16));sc[L-1].style.opacity=1-gone;sc[L-1].style.visibility=gone<1?'visible':'hidden';if(bz&&gone===1)bz.bzS=0;
+ half.forEach((b,i)=>{const d=i?1:-1;b.style.transform=`translate(${-E.dx*(1-q)+d*(w/2+pad-E.gap/2-shut*E.gap*.4)}px,${-E.dy*(1-q)}px) scale(${S})`;b.style.opacity=cl((q-.06)/.22)});
+ tail.forEach((e,i)=>{const a=sm(cl((x-TO-.15-i*.09)/.14));e.style.opacity=a;e.style.visibility=a>.01?'':'hidden'});
  if(cap[L-1])cap[L-1].style.opacity=1-cl((x-FROM)/.09)}
 function measure(){const S=st.getBoundingClientRect();geo=sc.map((s,i)=>{const v=vis[i];v.style.transform='';const V=v.getBoundingClientRect();
   const cx=S.left+S.width/2-V.left,cy=S.top+S.height/2-V.top;if(!GAP[i])return{cx,cy};const E=s.querySelector(GAP[i][0]).getBoundingClientRect();
@@ -612,14 +610,15 @@ document.fonts&&document.fonts.ready.then(()=>{geo=null;f()});f();})();
 .of-item p{margin:0;color:var(--muted);line-height:1.55}
 @media (max-width:860px){.ortho-feature{grid-template-columns:1fr}.ortho3d{height:min(78vw,380px)}}
 </style>
-<script type="module" src="js/ortho3d.js?v=202612290625"></script>
+<script type="module" src="js/living.js?v=202612291439"></script>
+<script type="module" src="js/ortho3d.js?v=202612291439"></script>
 <style>
 /* the escapement above the name, in 3D */
 .w7 svg>g[transform^="translate(-20 -330)"]{display:none}
 .hero{padding-top:clamp(18px,2.6vw,40px)}
 .hero3d{width:min(760px,94vw);height:clamp(240px,40vh,400px);margin:0 auto clamp(4px,1.2vw,14px);cursor:grab}
 .hero3d:active{cursor:grabbing}.hero3d canvas{display:block;width:100%;height:100%;position:relative;z-index:1}
-.hero3d{position:relative}.hero3d::before{content:"";position:absolute;inset:0;background:url(img/escapement-still.webp?v=202612290625) center/contain no-repeat;transition:opacity .6s;pointer-events:none}.hero3d.live::before{opacity:0}
+.hero3d{position:relative}.hero3d::before{content:"";position:absolute;inset:0;background:url(img/escapement-still.webp?v=202612291439) center/contain no-repeat;transition:opacity .6s;pointer-events:none}.hero3d.live::before{opacity:0}
 /* holding time: the view closes in on the gap, the rest of the watch sinks into the dark */
 .hero3d canvas{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .h3-veil{position:absolute;inset:-1px;z-index:2;pointer-events:none;opacity:0;background:radial-gradient(ellipse 50% 50%,transparent 34%,color-mix(in srgb,var(--m-bg) 55%,transparent) 66%,var(--m-bg) 98%)}
@@ -630,9 +629,9 @@ document.fonts&&document.fonts.ready.then(()=>{geo=null;f()});f();})();
 .h3-hold[aria-pressed=true]::before{background:var(--m-word)}.h3-hold:hover,.h3-hold[aria-pressed=true]{color:var(--m-hi)}
 @media (max-width:600px){.h3-hold{top:auto;bottom:0;left:50%;right:auto;transform:translateX(-50%);white-space:nowrap}.h3-cap{bottom:44px}}
 </style>
-<script type="module" src="js/hero3d.js?v=202612290625"></script>
-<script type="module" src="js/escape2d.js?v=202612290625"></script>
-<script type="module" src="js/barzakh.js?v=202612290625"></script>
-<script src="/js/count.js?v=202612290625" defer></script>
+<script type="module" src="js/hero3d.js?v=202612291439"></script>
+<script type="module" src="js/escape2d.js?v=202612291439"></script>
+<script type="module" src="js/barzakh.js?v=202612291439"></script>
+<script src="/js/count.js?v=202612291439" defer></script>
 </body>
 </html>

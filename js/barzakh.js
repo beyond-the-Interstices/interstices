@@ -3,7 +3,7 @@
 // (HDR, tone-mapped at the end), with foam along the meeting line. The intro's scroll sets how far the seas have come
 // together (canvas.bzC), how much of the line shows (canvas.bzL) and how wide a strip of the water is needed (canvas.bzS).
 // Touch a sea and rings spread from the finger; at the line they turn back, and the other sea never stirs.
-import { pacer } from './pace.js?v=202612290625';
+import { pacer } from './pace.js?v=202612291439';
 const FS = `precision highp float;
 uniform vec2 uR; uniform float uT, uC, uL;
 uniform vec4 uP[8]; // touches: where, when, and how strongly (below 0 in the left sea, above 0 in the right)
