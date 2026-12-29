@@ -1,8 +1,8 @@
 // 3D at the top of the home page: the watch escapement, ticking, that you can turn.
 import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
-import { pacer } from './pace.js?v=202612290616';
-import { escapement, state, SPRING } from './escapement.js?v=202612290616';
+import { pacer } from './pace.js?v=202612290625';
+import { escapement, state, drop, SPRING } from './escapement.js?v=202612290625';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || '#0e0f11';
@@ -228,10 +228,11 @@ function buildEscapement(opts = {}) {
   const g = new THREE.Group(); g.add(root);
   const D2R = Math.PI / 180;
   return {
-    group: g, radius: 106, tick(t) {
-      uT.value = reduce ? 6 : t + 6;
-      if (!reduce) g.rotation.y = Math.sin(t * .22) * .22;
-      const { th, phi, psi } = state(t, opts.speed, reduce);
+    // t moves the watch, env the water and the slow sway, still (0 to 1) brings the sway to rest
+    group: g, radius: 106, gap: v => root.localToWorld(v.set(29.5 - PC[0], 15.5, 1.2)), face: v => v.set(.1, -.16, 1).transformDirection(root.matrixWorld), tick(t, env = t, still = 0, posed = false) {
+      uT.value = reduce ? 6 : env + 6;
+      if (!reduce) g.rotation.y = Math.sin(env * .22) * .22 * (1 - still);
+      const { th, phi, psi } = state(t, opts.speed, reduce && !posed);
       bal.rotation.z = th * D2R; fork.rotation.z = phi * D2R; esc.rotation.z = psi * D2R;
       const a = th * D2R, arr = sp.array, nrm = sn.array;
       for (let i = 0; i < sp.count; i++) { const k = a * (1 - tf[i]), c = Math.cos(k), s2 = Math.sin(k), j = 3 * i, x = base[j], y = base[j + 1], nx = nbase[j], ny = nbase[j + 1]; arr[j] = x * c - y * s2; arr[j + 1] = x * s2 + y * c; nrm[j] = nx * c - ny * s2; nrm[j + 1] = nx * s2 + ny * c; }
@@ -241,6 +242,77 @@ function buildEscapement(opts = {}) {
 }
 
 const BUILD = { escapement: buildEscapement };
+
+// ---------- hold the watch ----------
+// Press and hold (or use the button): the watch runs down to its next drop while the view moves in on one tooth and one
+// ruby. Inside the drop time all but stops: the tooth has left one stone and has not reached the other. Let go and it lands.
+function holder(el, model, camera, controls, scene, canvas) {
+  const speed = el.dataset.speed || new URLSearchParams(location.search).get('speed') || 'calm', D = drop(speed);
+  const btn = Object.assign(document.createElement('button'), { type: 'button', className: 'h3-hold', textContent: 'Hold time' }); btn.setAttribute('aria-pressed', 'false');
+  const cap = Object.assign(document.createElement('p'), { className: 'h3-cap' }); cap.setAttribute('role', 'status');
+  const veil = Object.assign(document.createElement('div'), { className: 'h3-veil' }); el.append(veil, cap, btn);
+  // mode: run, approach (running down to the drop), gap (inside it), land (the tooth finishing its step)
+  let mode = 'run', mt = 0, env = 0, rate = 1, last = 0, u = 0, v = 0, from = 0, len = 1, dist = 1, t1 = 0, v0 = 1, h = 0, said = false;
+  const S = { get busy() { return h > 0; }, tick };
+  const P = new THREE.Vector3(), F = new THREE.Vector3(), d0 = new THREE.Vector3(), dir = new THREE.Vector3(), qa = new THREE.Quaternion(), qi = new THREE.Quaternion(), q = new THREE.Quaternion(), tgt = new THREE.Vector3(), Z = new THREE.Vector3(0, 0, 1);
+  let far0 = 1; const near0 = camera.near, farP = camera.far, ei = scene.environmentIntensity;
+  function grab() {
+    if (S.held) return; S.held = true; btn.setAttribute('aria-pressed', 'true'); btn.textContent = 'Let go'; el.classList.add('holding');
+    if (h === 0) { d0.copy(camera.position).normalize(); far0 = camera.position.length(); if (controls) controls.enabled = false; }
+    if (reduce) { h = 1; mode = 'gap'; u = .45; return; }
+    if (mode === 'land') return;
+    let away = D.from - mt % D.period; if (away < .55) away += D.period;
+    mode = 'approach'; from = mt; dist = away; len = Math.min(2.7, Math.max(1.5, away * .9)); t1 = 0; v0 = rate; u = 0; v = 0;
+  }
+  function release() {
+    if (!S.held) return; S.held = false; btn.setAttribute('aria-pressed', 'false'); btn.textContent = 'Hold time'; el.classList.remove('holding'); cap.classList.remove('on'); said = false;
+    if (reduce) { h = 0; mode = 'run'; place(); if (controls) controls.enabled = true; return; }
+    if (mode === 'gap') { mode = 'land'; v = 0; } else if (mode === 'approach') mode = 'run';
+  }
+  const sm = x => x * x * (3 - 2 * x);
+  function place() { // the camera, between where the visitor left it and the gap, always around the watch and never through it
+    const e = sm(h); model.gap(P); model.face(F); tgt.copy(P).multiplyScalar(e);
+    qa.setFromUnitVectors(Z, d0); qi.setFromUnitVectors(Z, F); q.slerpQuaternions(qa, qi, e); dir.set(0, 0, 1).applyQuaternion(q);
+    const far = far0 * Math.pow(CLOSE / far0, e); camera.position.copy(tgt).addScaledVector(dir, far); camera.lookAt(tgt);
+    camera.near = h ? Math.min(near0, far * .45) : near0; camera.far = farP; camera.updateProjectionMatrix();
+    scene.environmentIntensity = ei * (1 - .22 * e); veil.style.opacity = Math.min(1, e * 2.6);
+  }
+  const CLOSE = 58;
+  function tick(now) {
+    const dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
+    if (reduce) { model.tick(mode === 'gap' ? D.from + (D.to - D.from) * u : 0, 0, 0, mode === 'gap'); if (h) place(); if (S.held) say(); return; }
+    if (mode === 'approach') { // ease from the speed it had to nothing, arriving exactly at the drop
+      t1 = Math.min(1, t1 + dt / len); const s = t1, a = len * v0, was = mt; mt = from + a * (s * s * s - 2 * s * s + s) + dist * (3 * s * s - 2 * s * s * s); rate = dt ? (mt - was) / dt : rate; if (s === 1) { mode = 'gap'; mt = from + dist; rate = 0; }
+    } else if (mode === 'gap') u += (.46 - u) * Math.min(1, dt * .9); // the wheel drifts through the empty space, slower and slower
+    else if (mode === 'land') { v += dt * 9; u = Math.min(1, u + v * dt); if (u === 1) { mt = Math.floor(mt / D.period) * D.period + D.to; rate = 0; mode = 'run'; u = 0; if (S.held) { S.held = false; grab(); } } }
+    else { rate += (1 - rate) * Math.min(1, dt * 2.6); mt += dt * rate; }
+    env += dt * (mode === 'run' ? Math.max(.08, rate) : mode === 'approach' ? Math.max(.08, Math.min(1, rate)) : .08);
+    const goal = S.held ? 1 : mode === 'land' ? h : 0; h = goal > h ? Math.min(goal, h + dt / 1.9) : Math.max(goal, h - dt / 1.5);
+    model.tick(mode === 'gap' || mode === 'land' ? Math.floor(mt / D.period + 1e-6) * D.period + D.from + (D.to - D.from) * u : mt, env, sm(h));
+    model.group.updateMatrixWorld(true);
+    if (h > 0 || veil.style.opacity > 0) { place(); if (h === 0 && controls) controls.enabled = true; }
+    if (S.held && mode === 'gap' && u > .12) say();
+  }
+  function say() { if (said) return; said = true; cap.textContent = 'For this moment, no tooth touches anything.'; cap.classList.add('on'); }
+  // the hand: a press that stays still for a third of a second holds; moving turns the watch or scrolls the page as before
+  let timer = 0, x0 = 0, y0 = 0, byHand = false;
+  const stop = () => { clearTimeout(timer); timer = 0; if (byHand) { byHand = false; release(); } };
+  canvas.addEventListener('pointerdown', e => { if (e.button || S.held) return; x0 = e.clientX; y0 = e.clientY; clearTimeout(timer); timer = setTimeout(() => { timer = 0; byHand = true; grab(); }, 340); });
+  canvas.addEventListener('pointermove', e => { if (timer && Math.hypot(e.clientX - x0, e.clientY - y0) > 7) { clearTimeout(timer); timer = 0; } });
+  for (const n of ['pointerup', 'pointercancel']) addEventListener(n, stop);
+  canvas.addEventListener('contextmenu', e => { if (byHand || timer) e.preventDefault(); });
+  // the button: hold it down, or press it once to hold and once more to let go (also from the keyboard; Escape lets go)
+  let down = 0, was = false;
+  btn.addEventListener('pointerdown', e => { if (e.button) return; was = !!S.held; down = performance.now(); grab(); });
+  btn.addEventListener('click', e => { if (e.detail === 0) S.held ? release() : grab(); });
+  addEventListener('pointerup', () => { if (down && (was || performance.now() - down > 450)) release(); down = 0; });
+  addEventListener('pointercancel', () => { if (down) release(); down = 0; });
+  btn.addEventListener('contextmenu', e => e.preventDefault());
+  addEventListener('keydown', e => { if (e.key === 'Escape') release(); });
+  addEventListener('blur', stop); document.addEventListener('visibilitychange', () => { if (document.hidden) { stop(); release(); } });
+  new IntersectionObserver(([e]) => { if (!e.isIntersecting) release(); }).observe(el);
+  return S;
+}
 
 function mount(el) {
   const kind = el.dataset.hero, bg = el.dataset.mode === 'background';
@@ -275,16 +347,17 @@ function mount(el) {
   let on = false, ready = false, raf = 0; const go = () => { if (on && ready && !raf) raf = requestAnimationFrame(loop); };
   new IntersectionObserver(([e]) => { on = e.isIntersecting; go(); }).observe(el);
   renderer.compileAsync(scene, camera).catch(() => {}).then(() => { ready = true; go(); }); // prepared on the side; the still shows until then
+  const hold = kind === 'escapement' && !bg ? holder(el, model, camera, controls, scene, renderer.domElement) : null;
   const t0 = performance.now(); const pr0 = renderer.getPixelRatio(), pace = pacer(Math.min(1, 1 / pr0), q => { renderer.setPixelRatio(pr0 * q); size(); });
   function loop(now) {
     raf = 0; if (!on || !el.isConnected) return; raf = requestAnimationFrame(loop);
     // if this device can't keep up, draw a little less sharply rather than stutter
     pace(now);
     const t = (now - t0) / 1000;
-    model.tick(t);
+    if (hold) hold.tick(now); else model.tick(t);
     if (bg) { cx += (tx - cx) * .04; cy += (ty - cy) * .04; model.group.rotation.y = (reduce ? 0 : t * .06) + cx; model.group.rotation.x = cy; }
     if (model.spin && !reduce) model.spin.rotation.y = t * .25;
-    controls && controls.update();
+    if (controls && !(hold && hold.busy)) controls.update();
     renderer.render(scene, camera);
     if (!el.classList.contains('live')) el.classList.add('live'); // the still picture underneath fades out
   }

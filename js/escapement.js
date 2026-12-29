@@ -2,7 +2,7 @@
 // Geometry (Playtner's construction): 15 teeth, pallets spanning 2.5 spaces, lock 1.5 deg, run 0.25 deg, drop 1.5 deg,
 // draw 12 deg, fork 10.25 deg bank to bank, lift angle 50 deg. Balance: 220 deg amplitude, 21,600 vph (3 Hz) in a real watch.
 // The escape wheel's angle against the fork's angle comes from a contact simulation of the outlines (tools/escapement_data.py).
-import { escapement as E } from './escapement-data.js?v=202612290616';
+import { escapement as E } from './escapement-data.js?v=202612290625';
 export { E as escapement };
 
 // one full oscillation: real speed is 1/3 s; the site shows it calmer, at 3 s (one ninth), with every phase in proportion
@@ -27,6 +27,15 @@ export function state(t, speed = 'calm', still = false) {
   const th = AMPLITUDE * Math.cos(pm), phi = forkAt(th), s = (phi + E.BANK) / (2 * E.BANK);
   const psi = E.psi0 + 24 * cyc + (pm < Math.PI ? look(E.T1, s) : 12 + look(E.T2, 1 - s));
   return { th, phi, psi };
+}
+
+// The drop: once in every swing the wheel leaves one stone and is free until a tooth lands on the other, for about a
+// two-thousandth of a second. In the table that is one step (DROP to DROP + 1), used here to stop time inside it.
+const DROP = 233;
+const swingAt = s => { const phi = (2 * s - 1) * E.BANK; let a = -E.lift / 2, b = E.lift / 2; for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if (forkAt(m) > phi) a = m; else b = m; } return (a + b) / 2; };
+export function drop(speed = 'calm') { // when it starts and ends, in seconds from the start of a swing
+  const T = PERIOD[speed] || PERIOD.calm, n = E.T1.length - 1, at = i => Math.acos(swingAt(i / n) / AMPLITUDE) / (2 * Math.PI) * T;
+  return { from: at(DROP + 1e-4), to: at(DROP + 1 - 1e-4), period: T };
 }
 
 // hairspring: Archimedean, inner end on the collet turns with the balance, outer end held in the stud

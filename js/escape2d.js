@@ -1,5 +1,5 @@
 // The introduction's drawing of the escapement, moved with the same motion as the 3D piece above the name.
-import { state, SPRING, springAngle } from './escapement.js?v=202612290616';
+import { state, SPRING, springAngle } from './escapement.js?v=202612290625';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const speed = new URLSearchParams(location.search).get('speed') || 'calm';
@@ -25,6 +25,7 @@ document.querySelectorAll('[data-escape2d]').forEach(el => {
   draw(0);
   if (reduce) return;
   let on = false, t0 = performance.now();
-  const loop = now => { if (!on) return; draw((now - t0) / 1000); requestAnimationFrame(loop); };
+  const sc = el.closest('.scene');
+  const loop = now => { if (!on) return; if (!sc || sc.style.visibility !== 'hidden') draw((now - t0) / 1000); requestAnimationFrame(loop); };
   new IntersectionObserver(([e]) => { const was = on; on = e.isIntersecting; if (on && !was) requestAnimationFrame(loop); }).observe(el);
 });
