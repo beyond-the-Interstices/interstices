@@ -14,7 +14,8 @@
     raf: W.requestAnimationFrame.bind(W), add: ET.addEventListener, remove: ET.removeEventListener,
   };
   const EXCLUDE = [/^\/stats\//, /^\/3d-ortho\/decide\.html$/];
-  let gen = 1, cur = 1, path = location.pathname, busy = false, n = 0;
+  let gen = 1, cur = 1, path = location.pathname, n = 0;
+  let want = 0, ctl = null, early = []; const coming = new Set();   // the latest page asked for, its fetch and styles; scripts on their way
   const bags = new Map();
   const bag = g => { let b = bags.get(g); if (!b) bags.set(g, b = { l: [], t: new Set(), i: new Set(), o: new Set() }); return b; };
   const ctx = (fn, g) => function (...a) { const p = cur; cur = g; try { return fn.apply(this, a); } finally { cur = p; } };
@@ -78,21 +79,25 @@
         if (D.querySelector(`script[data-keep][src="${old.getAttribute('src')}"]`)) return res();
         if (old.type === 'module') { const u = new URL(old.src, location.href); u.searchParams.set('_p', String(n)); s.src = u.href; }
         else s.async = false;
-        s.onload = s.onerror = () => res();
+        const r = { src: s.src }; coming.add(r); r.p = new Promise(ok => { s.onload = s.onerror = () => { coming.delete(r); ok(); res(); }; });
       } else s.textContent = old.textContent;
       old.replaceWith(s);
       if (!old.src) res();
     });
   }
 
+  // a newer click always wins: drop whatever an earlier one was still bringing in
+  const drop = () => { want++; ctl && ctl.abort(); ctl = null; early.forEach(el => el.remove()); early = []; };
+
   async function go(url, push, sy) {
-    if (busy) return; busy = true;
+    drop(); const me = want, old = () => me !== want; ctl = new AbortController();
     try {
-      const r = await fetch(url, { credentials: 'same-origin' });
+      const r = await fetch(url, { credentials: 'same-origin', signal: ctl.signal });
       if (!r.ok || !(r.headers.get('content-type') || '').includes('html')) throw 0;
       const doc = new DOMParser().parseFromString(await r.text(), 'text/html');
+      if (old()) return;
       if (doc.querySelector('meta[name="soft-nav"][content="off"]')) throw 0;
-      try { history.replaceState({ ...(history.state || {}), sy: scrollY }, ''); } catch {}
+      if (push && location.pathname === path) try { history.replaceState({ ...(history.state || {}), sy: scrollY }, ''); } catch {}
       if (push) history.pushState({ sy: 0 }, '', url);
       // head: bring in the new page's styles first and wait for them, so nothing shows unstyled
       const oldHead = [...D.head.children].filter(el => !keepHead(el)), reuse = new Set(), waits = [], headScripts = [];
@@ -101,10 +106,15 @@
         const twin = oldHead.find(o => !reuse.has(o) && same(o, el));
         if (twin) { reuse.add(twin); continue; }
         if (el.tagName === 'SCRIPT') { headScripts.push(el); continue; }
-        const c = D.importNode(el, true); D.head.appendChild(c);
+        const c = D.importNode(el, true); D.head.appendChild(c); early.push(c);
         if (c.tagName === 'LINK' && c.rel === 'stylesheet') waits.push(new Promise(ok => { c.onload = c.onerror = ok; raw.setTimeout(ok, 2500); }));
       }
-      await Promise.all(waits);
+      await Promise.all(waits); if (old()) return;
+      // a script of a page already left may still be on its way; if the new page uses it too, let it land first, or it
+      // would run twice there
+      const uses = [...doc.querySelectorAll('script[src]')].map(s => s.getAttribute('src').split('?')[0].replace(/^(\.*\/)+/, ''));
+      await Promise.all([...coming].filter(r => uses.some(u => r.src.includes(u))).map(r => r.p)); if (old()) return;
+      early = []; ctl = null;
       // body: everything goes except what the music keeps (data-persist); nothing persisted ever leaves the document
       leave(gen); gen++; cur = gen; n++; W.__navCount = n;
       const keep = [...D.body.children].filter(el => el.hasAttribute('data-persist'));
@@ -125,11 +135,10 @@
       path = location.pathname; globals = new Set(Object.keys(W));
       const h = location.hash && D.getElementById(decodeURIComponent(location.hash.slice(1)));
       if (h) h.scrollIntoView(); else scrollTo(0, sy || 0);
-      for (const s of headScripts) { const ph = D.importNode(s, true); D.head.appendChild(ph); await runScript(ph); }
-      for (const s of [...D.body.querySelectorAll('script')]) if (!s.closest('[data-persist]')) await runScript(s);
+      for (const s of headScripts) { const ph = D.importNode(s, true); D.head.appendChild(ph); await runScript(ph); if (old()) return; }
+      for (const s of [...D.body.querySelectorAll('script')]) if (!s.closest('[data-persist]')) { await runScript(s); if (old()) return; }
       D.dispatchEvent(new Event('page:load'));
-    } catch (e) { location.href = url; }
-    finally { busy = false; }
+    } catch (e) { if (!old()) location.href = url; }
   }
 
   raw.add.call(D, 'click', e => {
@@ -142,7 +151,7 @@
     if (!/(\/|\.html)$/.test(u.pathname) || EXCLUDE.some(x => x.test(u.pathname))) return;
     e.preventDefault(); go(u.href, true);
   });
-  raw.add.call(W, 'popstate', e => { if (location.pathname !== path) go(location.href, false, e.state && e.state.sy); });
+  raw.add.call(W, 'popstate', e => { if (location.pathname !== path) go(location.href, false, e.state && e.state.sy); else if (ctl) drop(); });
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   W.__nav = { go };
 })();

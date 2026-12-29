@@ -188,6 +188,8 @@ function sidePlate(angle = 130, W = 19, T = 5.8, above = 14, holes = [22, 38, 54
   g.userData = { dir, wells };
   return g;
 }
+// a steady turn with a soft start and stop, like a driver's
+const drive = t => { t = clamp(t, 0, 1); const a = .14, v = 1 / (1 - a); return t < a ? v * t * t / (2 * a) : t > 1 - a ? 1 - v * (1 - t) * (1 - t) / (2 * a) : v * (t - a / 2); };
 function shs() {
   const g = new THREE.Group(), plate = sidePlate(), { dir, wells } = plate.userData;
   // the lag screw lies in the barrel, its near end 8 mm inside the barrel, its axis on the barrel's
@@ -197,16 +199,17 @@ function shs() {
   const plateG = new THREE.Group(); plateG.add(plate);
   const screws = wells.map((w, i) => { const s = cortexScrew(i === 0 ? 38 : 36); const p = new THREE.Group(); p.add(s); p.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(-1, 0, 0)); p.userData.home = w.clone(); p.position.copy(w); return p; });
   g.add(plateG, lagPivot, ...screws);
-  const ease = t => 1 - Math.pow(1 - clamp(t, 0, 1), 3), inout = t => { t = clamp(t, 0, 1); return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+  const ease = t => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
   // the order of the operation, as on the app's page: the screw turns in over its wire, the plate slides over it, the
-  // cortical screws go in one by one. The lag screw only turns while its thread bites (its last 22 mm in the head).
-  g.userData.duration = 7.2;
+  // cortical screws go in one by one. A screw only turns while its thread bites, and then one pitch for every full turn
+  // clockwise, seen from its head (all the threads are right-handed): the lag screw over its last 22 mm, the others 24.
+  g.userData.duration = 11;
   g.userData.anim = t => {
-    const kL = inout(t / 2.4), off = (1 - kL) * 70, bite = Math.max(0, 22 - off);
-    lagPivot.position.copy(lagPivot.userData.home).addScaledVector(dir, -off); lag.rotation.z = -(bite / 3.2) * TAU - (70 - off) * 0.02;
-    const kP = ease((t - 2.2) / 1.3); plateG.position.copy(dir).multiplyScalar(-(1 - kP) * 52);
-    screws.forEach((p, i) => { const k = inout((t - 3.6 - i * 0.62) / 1.0), o = (1 - k) * 34; p.position.copy(p.userData.home).add(new THREE.Vector3(o, 0, 0)); p.children[0].rotation.z = -((34 - o) / 1.75) * TAU * 0.35; p.visible = t > 3.4 + i * 0.62; });
-    plateG.visible = t > 2.1;
+    const bite = drive((t - 1) / 2.6) * 22, off = 70 - ease(t / 1.1) * 48 - bite;
+    lagPivot.position.copy(lagPivot.userData.home).addScaledVector(dir, -off); lag.rotation.z = (bite - 22) / 3.2 * TAU;
+    const kP = ease((t - 3.4) / 1.3); plateG.position.copy(dir).multiplyScalar(-(1 - kP) * 52);
+    screws.forEach((p, i) => { const u = t - 4.8 - i * 0.7, b = drive((u - .35) / 3.4) * 24, o = 34 - ease(u / .4) * 10 - b; p.position.copy(p.userData.home).add(new THREE.Vector3(o, 0, 0)); p.children[0].rotation.z = (b - 24) / 1.75 * TAU; p.visible = u > 0; });
+    plateG.visible = t > 3.3;
   };
   g.rotation.set(0.12, -0.5, 0.04);
   return g;
@@ -214,10 +217,9 @@ function shs() {
 function screw() {
   const g = new THREE.Group(), s = cortexScrew(40); const p = new THREE.Group(); p.add(s); g.add(p);
   p.rotation.set(Math.PI / 2, 0, 0);             // point down
-  const inout = t => { t = clamp(t, 0, 1); return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
-  // it drives itself in: 18 mm at its own pitch, so ten turns, then it seats
-  g.userData.duration = 2.6;
-  g.userData.anim = t => { const k = inout(t / 2.4), o = (1 - k) * 18; p.position.y = o; s.rotation.z = -(18 - o) / 1.75 * TAU * 0.3; };
+  // it drives itself in: 18 mm at its own pitch, so ten turns clockwise, then it seats
+  g.userData.duration = 4;
+  g.userData.anim = t => { const b = drive(t / 3.8) * 18; p.position.y = 18 - b; s.rotation.z = (b - 18) / 1.75 * TAU; };
   g.rotation.set(0.25, 0, 0.55);
   return g;
 }

@@ -35,9 +35,18 @@ const a = document.getElementById('bgm') || Object.assign(document.createElement
 a.setAttribute('data-persist', ''); if (!a.getAttribute('src')) a.src = src(0); a.volume = 0;
 if (!a.isConnected) document.body.appendChild(a);
 
+// Fade, then done(). iPhones don't let a page change the volume (it stays at 1), so the fade counts its own steps and
+// always ends: where the volume doesn't follow, done() runs at once instead of never, and the music really stops.
 function ramp(to, done) {
   R.clearInterval(fade);
-  fade = R.setInterval(() => { const d = to - a.volume; if (Math.abs(d) < .02) { a.volume = to; R.clearInterval(fade); done && done(); } else a.volume = Math.max(0, Math.min(1, a.volume + Math.sign(d) * .02)); }, 40);
+  let v = a.volume, first = true;
+  const end = () => { a.volume = to; R.clearInterval(fade); done && done(); };
+  fade = R.setInterval(() => {
+    if (!first && Math.abs(a.volume - v) > .015) return end();
+    first = false;
+    if (Math.abs(to - v) < .02) return end();
+    v = Math.max(0, Math.min(1, v + Math.sign(to - v) * .02)); a.volume = v;
+  }, 40);
 }
 function toggle() {
   on = !on; R.clearTimeout(wait);                              // a record change may be waiting for its needle
@@ -48,7 +57,7 @@ function toggle() {
 // window.deckLead() says how long that takes, so the sound starts when the needle lands.
 function go(i, play = on) {
   R.clearInterval(fade); R.clearTimeout(wait); a.volume = 0; sw = true;
-  const lead = play && on && window.deckLead ? window.deckLead() : 0;
+  const lead = play && on && !document.hidden && window.deckLead ? window.deckLead() : 0;
   ti = (i + T.length) % T.length; a.src = src(ti);
   if (play) { on = true; started = true; }
   sync(true);

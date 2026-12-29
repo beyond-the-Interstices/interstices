@@ -2,6 +2,7 @@
 // they meet and never mix. A fragment shader: each sea is a sum of travelling waves that mirrors a sky with a low sun
 // (HDR, tone-mapped at the end), with foam along the meeting line. The intro's scroll sets how far the seas have come
 // together (canvas.bzC) and how much of the line shows (canvas.bzL).
+import { pacer } from './pace.js?v=202612290616';
 const FS = `precision highp float;
 uniform vec2 uR; uniform float uT, uC, uL;
 float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -82,16 +83,15 @@ async function start(cv) {
   const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   const U = n => gl.getUniformLocation(pr, n), uR = U('uR'), uT = U('uT'), uC = U('uC'), uL = U('uL');
   cv.bzC ??= 1; cv.bzL ??= 1;
-  let fine = 1, last = 0, slow = 0; // fine drops when a device can't keep up: a little less sharp, but smooth
+  let fine = 1; const pace = pacer(.55, q => { fine = q; }); // fine drops when a device can't keep up: a little less sharp, but smooth
   const size = () => { const r = Math.min(devicePixelRatio || 1, 1.5) * fine, w = Math.round(cv.clientWidth * r), h = Math.round(cv.clientHeight * r); if (w && (cv.width !== w || cv.height !== h)) { cv.width = w; cv.height = h; } gl.viewport(0, 0, cv.width, cv.height); };
   const draw = t => { size(); gl.uniform2f(uR, cv.width, cv.height); gl.uniform1f(uT, t); gl.uniform1f(uC, cv.bzC); gl.uniform1f(uL, cv.bzL); gl.drawArrays(gl.TRIANGLES, 0, 3); };
   cv.closest('.bz-wrap')?.classList.remove('nogl'); draw(4);
   if (reduce) { new ResizeObserver(() => draw(4)).observe(cv); return; }       // one still frame, redrawn only on resize
   const sc = cv.closest('.scene'), t0 = performance.now(); let on = false, raf = 0;
   const loop = now => { raf = 0; if (!on || !cv.isConnected) return; if (!sc || sc.style.visibility !== 'hidden') {
-    const dt = now - last; if (dt < 1500) { slow = Math.max(0, slow + (dt > 26 ? Math.min(6, dt / 26) : -.5)); if (slow > 24 && fine > .55) { fine *= .8; slow = 0; } }
-    draw(4 + (now - t0) / 1000);
-  } last = now; raf = requestAnimationFrame(loop); };
+    pace(now); draw(4 + (now - t0) / 1000);
+  } raf = requestAnimationFrame(loop); };
   new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on && !raf) raf = requestAnimationFrame(loop); }).observe(cv);
   cv.addEventListener('webglcontextlost', () => { on = false; cv.closest('.bz-wrap')?.classList.add('nogl'); });
 }

@@ -1,7 +1,8 @@
 // 3D at the top of the home page: the watch escapement, ticking, that you can turn.
 import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
-import { escapement, state, SPRING } from './escapement.js?v=202612272100';
+import { pacer } from './pace.js?v=202612290616';
+import { escapement, state, SPRING } from './escapement.js?v=202612290616';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || '#0e0f11';
@@ -274,12 +275,11 @@ function mount(el) {
   let on = false, ready = false, raf = 0; const go = () => { if (on && ready && !raf) raf = requestAnimationFrame(loop); };
   new IntersectionObserver(([e]) => { on = e.isIntersecting; go(); }).observe(el);
   renderer.compileAsync(scene, camera).catch(() => {}).then(() => { ready = true; go(); }); // prepared on the side; the still shows until then
-  const t0 = performance.now(); let last = 0, slow = 0, seen = 0;
+  const t0 = performance.now(); const pr0 = renderer.getPixelRatio(), pace = pacer(Math.min(1, 1 / pr0), q => { renderer.setPixelRatio(pr0 * q); size(); });
   function loop(now) {
     raf = 0; if (!on || !el.isConnected) return; raf = requestAnimationFrame(loop);
     // if this device can't keep up, draw a little less sharply rather than stutter
-    const dt = now - last; last = now;
-    if (dt < 1500 && ++seen > 8) { slow += dt > 26 ? Math.min(6, dt / 26) : -.5; if (slow < 0) slow = 0; if (slow > 24 && renderer.getPixelRatio() > 1) { renderer.setPixelRatio(Math.max(1, renderer.getPixelRatio() * .8)); size(); slow = seen = 0; } }
+    pace(now);
     const t = (now - t0) / 1000;
     model.tick(t);
     if (bg) { cx += (tx - cx) * .04; cy += (ty - cy) * .04; model.group.rotation.y = (reduce ? 0 : t * .06) + cx; model.group.rotation.x = cy; }
