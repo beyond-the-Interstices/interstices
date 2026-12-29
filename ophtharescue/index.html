@@ -4,22 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script type="importmap" data-keep>{"imports":{"three":"/js/vendor/three.module.min.js"}}</script>
-<script src="/js/nav.js?v=202612291439" data-keep></script>
-<script type="module" src="/js/music.js?v=202612291439" data-keep></script>
+<script src="/js/nav.js?v=202612291445" data-keep></script>
+<script type="module" src="/js/music.js?v=202612291445" data-keep></script>
 <meta name="color-scheme" content="light only">
 <title>OphthaRescue</title>
-<meta name="description" content="OphthaRescue: ophthalmology on call, in one phone. Vision tests, targets for children, calculators and an emergency reference. By Maitha Alfazari and Faisal Mubarak. In development.">
+<meta name="description" content="OphthaRescue: ophthalmology on call, in one phone. Vision charts, bedside tests and a searchable emergency reference. By Maitha Alfazari and Faisal Mubarak. In development.">
 <meta property="og:title" content="OphthaRescue">
 <meta property="og:description" content="Ophthalmology on call, in one phone.">
 <link rel="icon" href="../img/ophtharescue-icon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
 <style>
 /* The app's own room: the lit white of an eye chart, black letters, one red line */
 :root{color-scheme:light;--bg:#fff;--ink:#111418;--muted:#565e6d;--red:#cb2c1f;--line:#e1e4ea;--panel:#f4f5f8}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--bg)}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 -apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",sans-serif;overflow-x:clip}
 a{color:var(--red);text-underline-offset:4px}
 :focus-visible{outline:2px solid var(--red);outline-offset:3px;border-radius:4px}
 .wrap{max-width:1040px;margin:0 auto;padding-left:max(24px,env(safe-area-inset-left));padding-right:max(24px,env(safe-area-inset-right))}
@@ -27,28 +25,42 @@ header.top{padding-block:22px;font-size:15px}
 header.top a{text-decoration:none;color:var(--muted);font-weight:500}
 header.top a:hover{color:var(--ink)}
 h1,h2,h3,p{margin:0}
-.hero{display:grid;grid-template-columns:1fr minmax(0,440px);gap:clamp(16px,4vw,56px);align-items:center;padding-block:clamp(16px,4vw,48px) clamp(48px,7vw,88px)}
+.hero{display:grid;grid-template-columns:1fr minmax(0,400px);gap:clamp(16px,4vw,56px);align-items:center;padding-block:clamp(16px,4vw,48px) clamp(48px,7vw,88px)}
 .hero h1{font-size:clamp(42px,6.6vw,74px);line-height:1;letter-spacing:-.045em;font-weight:800}
 .hero h1 b{font-weight:800;color:#e23b2e}
 .tag{font-size:clamp(20px,2.4vw,25px);line-height:1.35;color:var(--muted);margin-top:18px;text-wrap:balance}
 .state{display:inline-block;margin-top:26px;font-weight:500;font-size:15px;padding:9px 14px;border:1px solid var(--line);border-radius:14px}
 .state i{display:inline-block;width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--red);margin-right:8px;vertical-align:1px}
-.chart svg{display:block;width:100%;height:auto;overflow:visible}
+/* the app itself, at the size of a phone: colours, icons and layout from its home screen */
+.phone{justify-self:center;width:min(300px,78vw);aspect-ratio:300/610;border-radius:48px;padding:9px;background:#111418;box-shadow:0 30px 70px rgba(17,20,24,.22)}
+.screen-in{position:relative;height:100%;border-radius:40px;overflow:hidden;background:#f5f7fb;color:#121722;font-size:12.5px;line-height:1.3}
+.home{display:grid;gap:10px;padding:34px 15px 26px}
+.home p{margin:0}.home i svg,.em svg{display:block;width:18px;height:18px}
+.hd{display:flex;align-items:center;gap:10px;color:#5e6778;margin-bottom:6px}.hd svg{width:46px;height:46px;background:#fff;border:1px solid #e6eaf1;border-radius:12px}.hd b{display:block;font-size:21px;letter-spacing:-.02em;color:#121722}
+.em,.tile{background:#fff;border:1px solid #e6eaf1;border-radius:16px}.em{padding:13px}.em p{display:flex;justify-content:space-between;color:#c42b2b;font-weight:600;font-size:11px}
+.em div{display:flex;align-items:center;gap:8px;margin-top:10px;padding:10px;border-radius:12px;background:#f1f4f9;color:#5e6778}
+.dot{display:flex;align-items:center;gap:7px;font-weight:700;font-size:13.5px;color:#121722}.dot::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--t)}.home>.dot{margin-top:8px}
+.r{--t:#c42b2b;--s:#fbe3e3}.b{--t:#2457c5;--s:#e8effc}.g{--t:#0f766e;--s:#ddf3f0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{display:flex;align-items:center;gap:8px;min-height:54px;padding:7px 8px;font-weight:600;font-size:12px}.tile i{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:var(--s);color:var(--t)}.tile small{display:block;font-weight:400;font-size:11px;color:#5e6778}
+.opening{position:absolute;inset:0;display:grid;place-items:center;background:#fff}.opening svg{width:86%;overflow:visible}
 .play{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,36px);border-top:1px solid var(--line);padding-block:clamp(48px,7vw,80px)}
 .play>h2{grid-column:1/-1;font-size:clamp(28px,3.6vw,40px);line-height:1.1;letter-spacing:-.03em;font-weight:800}
 .play h3,.what h3{font-size:19px;letter-spacing:-.01em;margin:18px 0 6px}
 .play p,.what p{color:var(--muted)}
-.box{position:relative;aspect-ratio:1;border-radius:22px;overflow:hidden;background:var(--panel)}
-.box svg,.box canvas{display:block;width:100%;height:100%}
-.box.e{display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
-.box.e>[data-play]{min-height:0}
-.e-say{font-size:15px;font-weight:500;text-align:center;padding:16px 10px 0}
-.e-keys{display:flex;justify-content:center;gap:8px;padding:0 10px 16px}
-.e-keys button{flex:0 0 auto;width:46px;height:44px;padding:0;border:1px solid #c6ccd7;border-radius:12px;background:#fff;color:var(--ink);cursor:pointer;display:grid;place-items:center;touch-action:manipulation;transition:transform .28s cubic-bezier(.3,1.7,.5,1),border-color .2s}
-.e-keys button:hover{border-color:var(--ink)}.e-keys button:active{transform:scale(.9)}
-.e-keys svg{width:20px;height:20px}
-.box.g{background:#000;touch-action:pan-y;cursor:crosshair}
-.box.p{display:block;padding:0;border:0;width:100%;cursor:pointer;touch-action:manipulation}.box.p svg{height:100%}
+.box{display:grid;grid-template-rows:minmax(0,1fr) auto auto;aspect-ratio:1;border-radius:22px;overflow:hidden;background:var(--panel);padding:14px 16px 16px}
+.box>[data-play]{min-height:0}.box>[data-play] svg{display:block;width:100%;height:100%}
+.play .say{color:var(--ink);font-size:15px;font-weight:500;text-align:center;margin-bottom:10px;min-height:1.5em}
+.box input[type=range]{width:100%;height:44px;margin:0;accent-color:#2457c5;touch-action:pan-y}
+.dist{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:3px;border-radius:14px;background:#e3e8f1}
+.dist button{min-height:44px;border:0;border-radius:11px;background:none;color:var(--ink);font:600 14px/1 inherit;font-family:inherit;cursor:pointer;padding:0;touch-action:manipulation;transition:background .2s}
+.dist button[aria-pressed=true]{background:#fff;box-shadow:0 1px 3px rgba(16,24,40,.16)}
+.find{grid-template-rows:auto auto minmax(0,1fr)}
+.find label{display:flex;align-items:center;gap:9px;padding:0 13px;border-radius:14px;background:#fff;border:1px solid #8a94a6;color:#5e6778}.find label:focus-within{outline:2px solid #2457c5;outline-offset:1px}
+.find label svg{flex:none;width:20px;height:20px}.find input{flex:1;width:100%;min-height:46px;border:0;outline:0;background:none;color:var(--ink);font:inherit;font-size:16px}
+.play .find .count{margin:10px 4px 6px;font-size:13px}
+.find ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;align-content:start}
+.find li{padding:10px 13px;border-radius:12px;font-size:15px;line-height:1.3;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.find li.hit{background:#fff;color:var(--ink);font-weight:600;border:1px solid #e6eaf1}
 .what{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,4vw,40px);padding-block:clamp(40px,6vw,72px);border-top:1px solid var(--line)}
 .what h3{margin-top:0}
 .who{background:var(--ink);color:#fff;border-radius:28px;padding:clamp(28px,5vw,60px);display:grid;grid-template-columns:1.35fr 1fr;gap:clamp(28px,5vw,64px)}
@@ -62,7 +74,7 @@ h1,h2,h3,p{margin:0}
 .note{padding-block:32px 48px;color:var(--muted);max-width:64ch}
 footer{border-top:1px solid var(--line);padding-block:22px 40px;color:var(--muted);font-size:14px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 footer a{text-decoration:none;color:var(--muted)}
-@media (max-width:820px){.hero{grid-template-columns:1fr}.chart{order:-1;width:min(300px,76vw);margin:0 auto}.play,.what,.who{grid-template-columns:1fr}.play{gap:36px}.box{max-width:440px}}
+@media (max-width:820px){.hero{grid-template-columns:1fr}.play,.what,.who{grid-template-columns:1fr}.play{gap:36px}.box{max-width:440px}}
 </style>
 </head>
 <body>
@@ -75,42 +87,47 @@ footer a{text-decoration:none;color:var(--muted)}
     <p class="tag">Ophthalmology on call, in one phone.</p>
     <span class="state"><i></i>In development for iPhone</span>
   </div>
-  <div class="chart" data-scene="ophtha" data-box="118 1 244 244"></div>
+  <div class="phone" data-play="phone" role="img" aria-label="OphthaRescue opening on an iPhone: the name comes into focus, the O blinks, and the home screen rises in"><div class="screen-in" aria-hidden="true">
+    <div class="home">
+      <div class="hd"><svg viewBox="0 0 100 100"><circle cx="50" cy="27" r="13.5" fill="none" stroke="#111418" stroke-width="8"/><path fill="#111418" d="M35.62 63.5V48.8H41.39Q42.99 48.8 44.23 49.44Q45.47 50.08 46.17 51.2Q46.87 52.33 46.87 53.82Q46.87 55.27 46.19 56.41Q45.51 57.56 44.29 58.21Q43.07 58.86 41.5 58.86H39V63.5ZM39 55.75H41.41Q42.32 55.75 42.86 55.22Q43.41 54.68 43.41 53.82Q43.41 52.96 42.83 52.42Q42.25 51.89 41.31 51.89H39ZM51.51 63.5V48.78H54.89V54.45H61V48.8H64.38V63.5H61V57.56H54.89V63.5Z"/><path fill="#111418" d="M35.1 79.5V71.22H32.04V69H40.56V71.22H37.5V79.5ZM44.41 79.5V68.98H46.82V73.03H51.18V69H53.6V79.5H51.18V75.25H46.82V79.5ZM57.34 79.5 61.42 69H64L68.08 79.5H65.53L64.77 77.5H60.66L59.89 79.5ZM61.44 75.38H63.97L62.71 72.02Z"/><path fill="#E23B2E" d="M25.45 92V84.65H28.34Q29.13 84.65 29.75 84.96Q30.37 85.27 30.73 85.82Q31.08 86.37 31.08 87.09Q31.08 87.81 30.7 88.37Q30.33 88.93 29.71 89.23L31.37 92H29.44L28.03 89.53Q27.97 89.53 27.9 89.53Q27.83 89.53 27.77 89.53H27.14V92ZM27.14 87.98H28.28Q28.58 87.98 28.81 87.86Q29.04 87.75 29.17 87.54Q29.3 87.34 29.3 87.09Q29.3 86.7 29.01 86.45Q28.73 86.19 28.25 86.19H27.14ZM34.32 92V84.65H39.1V86.2H36.01V87.55H38.6V89.05H36.01V90.45H39.16V92ZM45 92.13Q44.46 92.13 43.98 91.98Q43.49 91.84 43.09 91.6Q42.7 91.35 42.45 91.04Q42.2 90.73 42.13 90.37L43.8 89.9Q43.92 90.2 44.21 90.43Q44.5 90.66 44.94 90.67Q45.37 90.68 45.66 90.47Q45.94 90.26 45.94 89.92Q45.94 89.66 45.74 89.46Q45.54 89.26 45.16 89.15L44.12 88.89Q43.57 88.76 43.17 88.46Q42.76 88.17 42.54 87.74Q42.31 87.32 42.31 86.77Q42.31 85.71 43.02 85.12Q43.72 84.52 45 84.52Q45.7 84.52 46.23 84.72Q46.75 84.91 47.13 85.29Q47.5 85.67 47.72 86.24L46.06 86.73Q45.98 86.45 45.7 86.21Q45.42 85.98 44.98 85.98Q44.54 85.98 44.29 86.18Q44.04 86.38 44.04 86.76Q44.04 87.02 44.24 87.2Q44.44 87.37 44.79 87.45L45.83 87.72Q46.72 87.94 47.22 88.54Q47.72 89.14 47.72 89.91Q47.72 90.6 47.4 91.1Q47.08 91.59 46.47 91.86Q45.86 92.13 45 92.13ZM54.13 92.13Q53.04 92.13 52.2 91.64Q51.37 91.15 50.89 90.29Q50.41 89.44 50.41 88.33Q50.41 87.21 50.89 86.36Q51.37 85.5 52.2 85.01Q53.04 84.52 54.13 84.52Q54.93 84.52 55.59 84.8Q56.26 85.08 56.75 85.58Q57.24 86.09 57.5 86.75L55.91 87.29Q55.76 86.92 55.49 86.65Q55.22 86.37 54.88 86.22Q54.54 86.08 54.13 86.08Q53.55 86.08 53.1 86.36Q52.65 86.64 52.4 87.15Q52.14 87.66 52.14 88.33Q52.14 88.99 52.4 89.5Q52.66 90 53.12 90.29Q53.57 90.58 54.16 90.58Q54.59 90.58 54.93 90.42Q55.26 90.27 55.51 89.98Q55.76 89.7 55.94 89.33L57.52 89.87Q57.27 90.54 56.78 91.05Q56.28 91.56 55.61 91.84Q54.94 92.13 54.13 92.13ZM63.4 92.14Q62.45 92.14 61.76 91.78Q61.07 91.42 60.71 90.77Q60.34 90.11 60.34 89.21V84.65H62.03V89.21Q62.03 89.63 62.2 89.93Q62.37 90.24 62.68 90.4Q62.99 90.57 63.42 90.57Q63.84 90.57 64.15 90.4Q64.47 90.24 64.63 89.93Q64.8 89.63 64.8 89.21V84.65H66.49V89.21Q66.49 90.11 66.12 90.77Q65.75 91.42 65.05 91.78Q64.35 92.14 63.4 92.14ZM69.82 92V84.65H74.6V86.2H71.51V87.55H74.1V89.05H71.51V90.45H74.66V92Z"/>
+</svg><p><b>OphthaRescue</b>Ophthalmology on call</p></div>
+      <div class="em"><p><b class="dot r">Emergencies</b><span>33 conditions</span></p><div><svg viewBox="0 0 24 24"><g stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" fill="none" stroke="currentColor" stroke-width="2"/></g></svg>Search emergencies and tests</div></div>
+      <div class="tile r wide"><i><svg viewBox="0 0 24 24"><g stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 8.500l5.500 3.500l-5.500 3.500z" fill="currentColor" stroke="none"/></g></svg></i><span>Procedures<small>6 short step-by-step guides</small></span></div>
+      <p class="dot b">Acuity and vision</p><div class="grid"><div class="tile b"><i><svg viewBox="0 0 24 24"><g stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M7 12h10M10 18h4" fill="none" stroke="currentColor" stroke-width="2"/></g></svg></i>Distance chart</div><div class="tile b"><i><svg viewBox="0 0 24 24"><g stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 8h6M9 12h6M9 16h3" fill="none" stroke="currentColor" stroke-width="2"/></g></svg></i>Near card</div><div class="tile b"><i><svg viewBox="0 0 24 24"><g stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 5v14" fill="none" stroke="currentColor" stroke-width="2"/></g></svg></i>Duochrome</div><div class="tile b"><i><svg viewBox="0 0 24 24"><g stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></g></svg></i>Contrast</div><div class="tile b"><i><svg viewBox="0 0 24 24"><g stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 4h10a2 2 0 0 1 2 2v9" fill="none" stroke="currentColor" stroke-width="2"/></g></svg></i>Stereo test</div></div>
+      <p class="dot g">Bedside tests</p><div class="grid"><div class="tile g"><i><svg viewBox="0 0 24 24"><g stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h9l5-3v12l-5-3H4z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 9v6M21.5 9v6" fill="none" stroke="currentColor" stroke-width="2"/></g></svg></i>Swinging light</div><div class="tile g"><i><svg viewBox="0 0 24 24"><g stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7" fill="currentColor" stroke="none"/></g></svg></i>Red desaturation</div><div class="tile g"><i><svg viewBox="0 0 24 24"><g stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5V16h8v-2.5A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="2"/></g></svg></i>Cobalt blue light</div><div class="tile g"><i><svg viewBox="0 0 24 24"><g stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="10" r="1.5" fill="currentColor" stroke="none"/><circle cx="14" cy="9" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="15" r="1.5" fill="currentColor" stroke="none"/></g></svg></i>Colour plates</div><div class="tile g"><i><svg viewBox="0 0 24 24"><g stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="0" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18" fill="none" stroke="currentColor" stroke-width="1.6"/></g></svg></i>Amsler grid</div><div class="tile g"><i><svg viewBox="0 0 24 24"><g stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.5" fill="currentColor" stroke="none"/><circle cx="5" cy="12" r="2.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="2.5" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="2.5" fill="currentColor" stroke="none"/></g></svg></i>Worth 4 dot</div><div class="tile g"><i><svg viewBox="0 0 24 24"><g stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></g></svg></i>Pupil gauge</div><div class="tile g"><i><svg viewBox="0 0 24 24"><g stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 7h4M7 11h3M7 15h4M7 19h3" fill="none" stroke="currentColor" stroke-width="2"/></g></svg></i>Lid ruler</div></div>
+    </div>
+    <div class="opening"><svg viewBox="0 0 100 100"><circle data-l="0" cx="50" cy="27" r="13.5" fill="none" stroke="#111418" stroke-width="8"/><path data-l="1" fill="#111418" d="M35.62 63.5V48.8H41.39Q42.99 48.8 44.23 49.44Q45.47 50.08 46.17 51.2Q46.87 52.33 46.87 53.82Q46.87 55.27 46.19 56.41Q45.51 57.56 44.29 58.21Q43.07 58.86 41.5 58.86H39V63.5ZM39 55.75H41.41Q42.32 55.75 42.86 55.22Q43.41 54.68 43.41 53.82Q43.41 52.96 42.83 52.42Q42.25 51.89 41.31 51.89H39ZM51.51 63.5V48.78H54.89V54.45H61V48.8H64.38V63.5H61V57.56H54.89V63.5Z"/><path data-l="2" fill="#111418" d="M35.1 79.5V71.22H32.04V69H40.56V71.22H37.5V79.5ZM44.41 79.5V68.98H46.82V73.03H51.18V69H53.6V79.5H51.18V75.25H46.82V79.5ZM57.34 79.5 61.42 69H64L68.08 79.5H65.53L64.77 77.5H60.66L59.89 79.5ZM61.44 75.38H63.97L62.71 72.02Z"/><path data-l="3" fill="#E23B2E" d="M25.45 92V84.65H28.34Q29.13 84.65 29.75 84.96Q30.37 85.27 30.73 85.82Q31.08 86.37 31.08 87.09Q31.08 87.81 30.7 88.37Q30.33 88.93 29.71 89.23L31.37 92H29.44L28.03 89.53Q27.97 89.53 27.9 89.53Q27.83 89.53 27.77 89.53H27.14V92ZM27.14 87.98H28.28Q28.58 87.98 28.81 87.86Q29.04 87.75 29.17 87.54Q29.3 87.34 29.3 87.09Q29.3 86.7 29.01 86.45Q28.73 86.19 28.25 86.19H27.14ZM34.32 92V84.65H39.1V86.2H36.01V87.55H38.6V89.05H36.01V90.45H39.16V92ZM45 92.13Q44.46 92.13 43.98 91.98Q43.49 91.84 43.09 91.6Q42.7 91.35 42.45 91.04Q42.2 90.73 42.13 90.37L43.8 89.9Q43.92 90.2 44.21 90.43Q44.5 90.66 44.94 90.67Q45.37 90.68 45.66 90.47Q45.94 90.26 45.94 89.92Q45.94 89.66 45.74 89.46Q45.54 89.26 45.16 89.15L44.12 88.89Q43.57 88.76 43.17 88.46Q42.76 88.17 42.54 87.74Q42.31 87.32 42.31 86.77Q42.31 85.71 43.02 85.12Q43.72 84.52 45 84.52Q45.7 84.52 46.23 84.72Q46.75 84.91 47.13 85.29Q47.5 85.67 47.72 86.24L46.06 86.73Q45.98 86.45 45.7 86.21Q45.42 85.98 44.98 85.98Q44.54 85.98 44.29 86.18Q44.04 86.38 44.04 86.76Q44.04 87.02 44.24 87.2Q44.44 87.37 44.79 87.45L45.83 87.72Q46.72 87.94 47.22 88.54Q47.72 89.14 47.72 89.91Q47.72 90.6 47.4 91.1Q47.08 91.59 46.47 91.86Q45.86 92.13 45 92.13ZM54.13 92.13Q53.04 92.13 52.2 91.64Q51.37 91.15 50.89 90.29Q50.41 89.44 50.41 88.33Q50.41 87.21 50.89 86.36Q51.37 85.5 52.2 85.01Q53.04 84.52 54.13 84.52Q54.93 84.52 55.59 84.8Q56.26 85.08 56.75 85.58Q57.24 86.09 57.5 86.75L55.91 87.29Q55.76 86.92 55.49 86.65Q55.22 86.37 54.88 86.22Q54.54 86.08 54.13 86.08Q53.55 86.08 53.1 86.36Q52.65 86.64 52.4 87.15Q52.14 87.66 52.14 88.33Q52.14 88.99 52.4 89.5Q52.66 90 53.12 90.29Q53.57 90.58 54.16 90.58Q54.59 90.58 54.93 90.42Q55.26 90.27 55.51 89.98Q55.76 89.7 55.94 89.33L57.52 89.87Q57.27 90.54 56.78 91.05Q56.28 91.56 55.61 91.84Q54.94 92.13 54.13 92.13ZM63.4 92.14Q62.45 92.14 61.76 91.78Q61.07 91.42 60.71 90.77Q60.34 90.11 60.34 89.21V84.65H62.03V89.21Q62.03 89.63 62.2 89.93Q62.37 90.24 62.68 90.4Q62.99 90.57 63.42 90.57Q63.84 90.57 64.15 90.4Q64.47 90.24 64.63 89.93Q64.8 89.63 64.8 89.21V84.65H66.49V89.21Q66.49 90.11 66.12 90.77Q65.75 91.42 65.05 91.78Q64.35 92.14 63.4 92.14ZM69.82 92V84.65H74.6V86.2H71.51V87.55H74.1V89.05H71.51V90.45H74.66V92Z"/>
+</svg></div>
+  </div></div>
 </section>
 
 <section class="play rises">
-  <h2>Try three things from it</h2>
+  <h2>How it works</h2>
   <div>
-    <div class="box e"><p class="e-say" aria-live="polite">Which way does it point?</p><div data-play="e"></div>
-      <div class="e-keys" role="group" aria-label="Which way the E points">
-        <button type="button" data-d="left" aria-label="Left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m6-6-6 6 6 6"/></svg></button>
-        <button type="button" data-d="up" aria-label="Up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg></button>
-        <button type="button" data-d="down" aria-label="Down"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16m-6-6 6 6 6-6"/></svg></button>
-        <button type="button" data-d="right" aria-label="Right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
-      </div></div>
-    <h3>The tumbling E</h3><p>For anyone who doesn't read letters. The app also has letters, numbers, Arabic numerals and a ring.</p>
+    <div class="box"><div data-play="card"></div><p class="say card-say" aria-live="polite">Move the lines out to the card’s edges.</p><input id="card-size" type="range" min="55" max="125" step=".5" value="62" aria-label="Distance between the two lines"></div>
+    <h3>One bank card, once</h3><p>Match two lines to the card’s short side, and the app can draw everything at its true size.</p>
   </div>
   <div>
-    <div class="box g" data-play="amsler" role="img" aria-label="A grid of straight lines that bend around the pointer"></div>
-    <h3>The Amsler grid</h3><p>The lines are straight, but some patients see them bend. Move across the grid to see how that can look.</p>
+    <div class="box"><div data-play="distance"></div><p class="say dist-say" aria-live="polite">A 20/200 letter is 43.6 mm tall.</p><div class="dist" role="group" aria-label="Test distance"><button type="button">40 cm</button><button type="button">1 m</button><button type="button">2 m</button><button type="button" aria-pressed="true">3 m</button></div></div>
+    <h3>Whatever room you have</h3><p>Choose 40 cm, 1 m, 2 m or 3 m. The letters resize to match, and they change every time.</p>
   </div>
   <div>
-    <button type="button" class="box p" data-play="peek" aria-label="An owl plays peekaboo behind the trees. Press to surprise it."></button>
-    <h3>Peekaboo</h3><p>For children, who would rather look at an owl than a chart. Tap it.</p>
+    <div class="box find" data-play="search"><label><svg viewBox="0 0 24 24" aria-hidden="true"><g stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" fill="none" stroke="currentColor" stroke-width="2"/></g></svg><input type="text" aria-label="Search the emergencies" placeholder="Search, e.g. chemical burn" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40"></label><p class="count">33 conditions</p><ul></ul></div>
+    <h3>By whatever name you know</h3><p>Emergencies come up by any of their names, abbreviations or spellings. Try one.</p>
   </div>
 </section>
 
 <section class="what rises">
-  <div><h3>At the bedside</h3><p>Vision charts, colour plates, a pupil gauge and a swinging light, each a tap or two from the home screen.</p></div>
-  <div><h3>When it's urgent</h3><p>Eye emergencies sorted by how soon they need you, found by name or by symptom.</p></div>
-  <div><h3>No signal, no names</h3><p>Planned to work offline, with no account, no ads and no patient details kept.</p></div>
+  <div><h3>Built so far</h3><p>The distance chart and near card, 11 bedside tests, an emergency reference with an irrigation timer, and six procedures step by step.</p></div>
+  <div><h3>Next</h3><p>Calculators, notes and patient handouts in English and Arabic, and the clinical review of every page.</p></div>
+  <div><h3>No signal, no names</h3><p>It works offline, with no account and no ads, and it never stores anything that identifies a patient.</p></div>
 </section>
 
 <section class="who rise" aria-label="Who makes OphthaRescue">
   <div>
     <p class="role">Co-developer, ophthalmology</p>
     <h2>Maitha Alfazari</h2>
-    <p>Ophthalmology is her specialty. She checks the clinical content, and she's the person to talk to about OphthaRescue.</p>
+    <p>Ophthalmology is her specialty. She reviews the clinical content, and she’s the person to talk to about OphthaRescue.</p>
     <a class="btn" href="mailto:f.binmubarak@gmail.com?subject=OphthaRescue%2C%20for%20Maitha">Write to Maitha</a>
   </div>
   <div class="two">
@@ -120,12 +137,12 @@ footer a{text-decoration:none;color:var(--muted)}
   </div>
 </section>
 
-<p class="note">OphthaRescue is a reference for clinicians. It is still being built and its clinical content is still being reviewed. What you can try on this page is for play, not for testing anyone's sight.</p>
+<p class="note">OphthaRescue is a reference for clinicians. It is still being built and its clinical content is still being reviewed. What you can try on this page shows how it works; it is not for testing anyone’s sight.</p>
 
 <footer><a href="../index.html">Interstices</a><span>© 2026 Faisal Mubarak</span></footer>
 </div>
-<script type="module" src="/js/living.js?v=202612291439"></script>
-<script type="module" src="/js/ophtha.js?v=202612291439"></script>
-<script src="/js/count.js?v=202612291439" defer></script>
+<script type="module" src="/js/living.js?v=202612291445"></script>
+<script type="module" src="/js/ophtha.js?v=202612291445"></script>
+<script src="/js/count.js?v=202612291445" defer></script>
 </body>
 </html>

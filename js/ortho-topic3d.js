@@ -65,7 +65,7 @@ function proximalHumerus(data) {
   };
 }
 
-const BUILD = { 'proximal-humerus': async () => proximalHumerus((await import('./ortho-humerus-data.js?v=202612291439')).humerus) };
+const BUILD = { 'proximal-humerus': async () => proximalHumerus((await import('./ortho-humerus-data.js?v=202612291445')).humerus) };
 
 async function mount(el) {
   const kind = el.dataset.model, model = await BUILD[kind]();
